@@ -4,7 +4,7 @@ Entrenador web con dos rutas: **PAES M1 y M2** para estudiantes de enseñanza me
 
 **Abrir la plataforma:** https://jalvflores-cmd.github.io/entrenador-paes-ecep/
 
-Funciona en el computador y en el teléfono. Desde el navegador del teléfono se puede instalar con «Agregar a pantalla de inicio». Cada persona crea su perfil (estudiante o profesor, con PIN opcional) y su avance se guarda solo en el navegador de ese dispositivo.
+Funciona en el computador y en el teléfono. Desde el navegador del teléfono se puede instalar con «Agregar a pantalla de inicio». Cada persona puede crear una cuenta (estudiante o profesor) para guardar su avance en la nube y verlo desde cualquier equipo; los profesores crean cursos y siguen el avance y los puntos débiles de sus estudiantes en el panel docente. También se puede usar un perfil sin cuenta, que guarda el avance solo en ese navegador. La configuración de la nube está en `js/config-nube.js` y `supabase/esquema.sql`.
 
 ## Fuentes
 

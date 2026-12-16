@@ -1,10 +1,10 @@
 /* Service worker: guarda la aplicación para usarla sin conexión (los PDF del DEMRE se abren desde su sitio). */
-var CACHE = 'entrenador-v5';
+var CACHE = 'entrenador-v6';
 var ARCHIVOS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/data/temario.js', './js/data/preguntas-numeros-algebra.js', './js/data/preguntas-geometria-datos.js',
-  './js/data/preguntas-pedagogia.js', './js/data/demre-oficiales.js', './js/data/ecep-anteriores.js', './js/propias.js', './js/banco-oficial.js', './js/store.js', './js/graficos.js',
-  './js/juegos.js', './js/app.js', './js/ensayos.js', './js/archivos.js', './js/perfiles.js', './icons/icon-192.png', './icons/icon-512.png'
+  './js/data/preguntas-pedagogia.js', './js/data/demre-oficiales.js', './js/data/ecep-anteriores.js', './js/propias.js', './js/banco-oficial.js', './js/store.js', './js/config-nube.js', './js/nube.js', './js/graficos.js',
+  './js/juegos.js', './js/app.js', './js/ensayos.js', './js/archivos.js', './js/perfiles.js', './js/cuenta.js', './js/vendor/supabase.js', './icons/icon-192.png', './icons/icon-512.png'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));

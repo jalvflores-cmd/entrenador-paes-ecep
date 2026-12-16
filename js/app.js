@@ -142,7 +142,7 @@
     var ruta = partes[0];
     var params = new URLSearchParams(partes[1] || '');
     var base = ruta.split('/')[0];
-    if (window.Perfiles && !Perfiles.listo() && base !== 'perfiles') { ruta = base = 'perfiles'; }
+    if (window.Perfiles && !Perfiles.listo() && base !== 'perfiles' && base !== 'cuenta') { ruta = base = 'perfiles'; }
     U.$$('.nav a').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-r') === base); });
     (rutas[ruta] || rutas[base] || rutas.inicio)(params, ruta);
   }
@@ -570,7 +570,9 @@
     var t = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; })[0];
     return t ? TIPOS_ERROR[t] : null;
   }
-  function puntosReforzar(porSub, prev) {
+  /* opts.ajeno: datos de otra persona (panel docente): sin dominio acumulado propio ni botones de práctica. */
+  function puntosReforzar(porSub, prev, opts) {
+    opts = opts || {};
     var lista = Object.keys(porSub).filter(function (s) { return SUBEJES[s]; }).map(function (s) {
       return { s: s, c: porSub[s][0], n: porSub[s][1], v: porSub[s][0] / porSub[s][1] };
     }).sort(function (a, b) { return a.v - b.v || b.n - a.n; });
@@ -584,17 +586,17 @@
         var dif = Math.round((x.v - prev[x.s][0] / prev[x.s][1]) * 100);
         tend = dif ? ' <span class="tendencia ' + (dif > 0 ? 'up' : 'down') + '">' + (dif > 0 ? '▲ +' : '▼ ') + dif + ' pts vs. la anterior</span>' : ' <span class="tendencia muted">= igual que la anterior</span>';
       }
-      var hist = Store.dominioSubeje(x.s, BANCO);
-      var err = x.v < 0.8 ? tipoErrorFrecuente(x.s) : null;
+      var hist = opts.ajeno ? null : Store.dominioSubeje(x.s, BANCO);
+      var err = !opts.ajeno && x.v < 0.8 ? tipoErrorFrecuente(x.s) : null;
       return '<li><span class="n ' + nivelLogro(x.v) + '">' + Math.round(x.v * 100) + '</span><div class="txt"><b>' + sb.icono + ' ' + U.esc(sb.nombre) + '</b> · ' + x.c + ' de ' + x.n + ' correctas' + tend +
-        '<br><small class="muted">Tu dominio acumulado en este tema: ' + U.pct(hist) + (err ? ' · Error más frecuente: ' + U.esc(err) : '') + '</small>' +
+        (opts.ajeno ? '' : '<br><small class="muted">Tu dominio acumulado en este tema: ' + U.pct(hist) + (err ? ' · Error más frecuente: ' + U.esc(err) : '') + '</small>') +
         (x.v < 0.8 && sb.indicadores && sb.indicadores.length ? '<br><small><b>Qué repasar:</b> ' + U.esc(sb.indicadores[0]) + '</small>' : '') + '</div></li>';
     }
     var subsDebiles = debiles.concat(medios).slice(0, 4).map(function (x) { return x.s; });
     return '<div class="card"><h2>Puntos a reforzar</h2>' +
       '<p class="muted">Temas ordenados del más débil al más fuerte en esta evaluación (rojo: menos de 60 %, ámbar: 60 a 79 %, verde: 80 % o más). El número es el porcentaje de logro.</p>' +
       (debiles.length || medios.length ? '<ul class="refuerzo">' + debiles.concat(medios).map(fila).join('') + '</ul>' : '<p>🎉 Lograste 80 % o más en todos los temas evaluados.</p>') +
-      (subsDebiles.length ? '<div class="row" style="margin-top:.6rem"><button class="btn primary" data-reforzar="' + subsDebiles.join(',') + '" data-modo="guiada">🪜 Reforzar paso a paso (10 preguntas)</button>' +
+      (subsDebiles.length && !opts.ajeno ? '<div class="row" style="margin-top:.6rem"><button class="btn primary" data-reforzar="' + subsDebiles.join(',') + '" data-modo="guiada">🪜 Reforzar paso a paso (10 preguntas)</button>' +
         '<button class="btn" data-reforzar="' + subsDebiles.join(',') + '" data-modo="intercalada">🔀 Práctica intercalada en estos temas</button></div>' : '') +
       (fuertes.length ? '<details class="block"><summary>Fortalezas (' + fuertes.length + ')</summary><ul class="refuerzo">' + fuertes.map(fila).join('') + '</ul></details>' : '') +
       '</div>';
@@ -947,32 +949,36 @@
   var NOMBRE_TIPO = { ECEP: 'ECEP', M1: 'PAES M1', M2: 'PAES M2' };
   function fechaCorta(ts) { return new Date(ts).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }); }
 
+  /* Gráfico de logro por simulación/ensayo. sims: [{ ts, tipo, correctas, total, seg }] */
+  function graficoSims(sims) {
+    var tipos = [];
+    sims.forEach(function (x) { var t = x.tipo || 'ECEP'; if (tipos.indexOf(t) < 0) tipos.push(t); });
+    tipos.sort(function (a, b) { return (SLOT_TIPO[a] || 9) - (SLOT_TIPO[b] || 9); });
+    var series = tipos.map(function (t) {
+      return {
+        nombre: NOMBRE_TIPO[t] || t, slot: SLOT_TIPO[t] || 1,
+        puntos: sims.map(function (x, i) {
+          if ((x.tipo || 'ECEP') !== t) return null;
+          return { x: i, y: x.correctas / x.total, tip: (NOMBRE_TIPO[t] || t) + ' · ' + new Date(x.ts).toLocaleDateString('es-CL') + '\n' + x.correctas + ' de ' + x.total + ' correctas (' + U.pct(x.correctas / x.total) + ')' + (x.seg != null ? '\nTiempo: ' + U.tiempo(x.seg) : '') };
+        }).filter(Boolean)
+      };
+    });
+    var mejor = sims.reduce(function (m, x) { return Math.max(m, x.correctas / x.total); }, 0);
+    var ult = sims[sims.length - 1], primero = sims[0];
+    var cambio = sims.length > 1 ? Math.round((ult.correctas / ult.total - primero.correctas / primero.total) * 100) : null;
+    return '<p class="muted">Porcentaje de logro en cada una (últimas ' + sims.length + '). Mejor resultado: <b>' + U.pct(mejor) + '</b>' +
+      (cambio != null ? ' · Desde la primera: <span class="tendencia ' + (cambio > 0 ? 'up' : cambio < 0 ? 'down' : '') + '">' + (cambio > 0 ? '▲ +' : cambio < 0 ? '▼ ' : '= ') + cambio + ' pts</span>' : '') + '</p>' +
+      Graficos.leyenda(series) +
+      Graficos.linea(series, { ancho: 980, alto: 260, etiquetas: sims.map(function (x) { return fechaCorta(x.ts); }), titulo: 'Logro por simulación', rotular: series.length > 1 });
+  }
+
   function graficosAvance() {
     var e = Store.estado;
     var h = '';
     // 1. Resultado de cada simulación o ensayo, una línea por tipo de prueba
     var sims = e.sims.filter(function (x) { return x.total; }).slice(-20);
     if (sims.length) {
-      var tipos = [];
-      sims.forEach(function (x) { var t = x.tipo || 'ECEP'; if (tipos.indexOf(t) < 0) tipos.push(t); });
-      tipos.sort(function (a, b) { return SLOT_TIPO[a] - SLOT_TIPO[b]; });
-      var series = tipos.map(function (t) {
-        return {
-          nombre: NOMBRE_TIPO[t] || t, slot: SLOT_TIPO[t] || 1,
-          puntos: sims.map(function (x, i) {
-            if ((x.tipo || 'ECEP') !== t) return null;
-            return { x: i, y: x.correctas / x.total, tip: (NOMBRE_TIPO[t] || t) + ' · ' + new Date(x.ts).toLocaleDateString('es-CL') + '\n' + x.correctas + ' de ' + x.total + ' correctas (' + U.pct(x.correctas / x.total) + ')\nTiempo: ' + U.tiempo(x.seg) };
-          }).filter(Boolean)
-        };
-      });
-      var mejor = sims.reduce(function (m, x) { return Math.max(m, x.correctas / x.total); }, 0);
-      var ult = sims[sims.length - 1], primero = sims[0];
-      var cambio = sims.length > 1 ? Math.round((ult.correctas / ult.total - primero.correctas / primero.total) * 100) : null;
-      h += '<div class="card"><h2>' + (ES_PAES ? 'Resultados de tus ensayos' : 'Resultados de tus simulaciones') + '</h2>' +
-        '<p class="muted">Porcentaje de logro en cada una (últimas ' + sims.length + '). Mejor resultado: <b>' + U.pct(mejor) + '</b>' +
-        (cambio != null ? ' · Desde la primera: <span class="tendencia ' + (cambio > 0 ? 'up' : cambio < 0 ? 'down' : '') + '">' + (cambio > 0 ? '▲ +' : cambio < 0 ? '▼ ' : '= ') + cambio + ' pts</span>' : '') + '</p>' +
-        Graficos.leyenda(series) +
-        Graficos.linea(series, { ancho: 980, alto: 260, etiquetas: sims.map(function (x) { return fechaCorta(x.ts); }), titulo: 'Logro por simulación', rotular: series.length > 1 }) +
+      h += '<div class="card"><h2>' + (ES_PAES ? 'Resultados de tus ensayos' : 'Resultados de tus simulaciones') + '</h2>' + graficoSims(sims) +
         '<details class="block"><summary>Ver como tabla</summary>' + historialSims() + '</details></div>';
     }
     // 2. Acierto y volumen semanal (últimas 12 semanas)
@@ -1071,7 +1077,9 @@
   window.App = {
     barra: barra, kpi: kpi, opt: opt, chip: chip, render: render, ir: ir, limpiar: limpiar, cadaSegundo: cadaSegundo,
     rutas: rutas, main: main, calibracion: calibracion, tablaCalibracion: tablaCalibracion, mensajeMeta: mensajeMeta,
-    TIPOS_ERROR: TIPOS_ERROR, CONF: CONF, LETRAS: LETRAS
+    TIPOS_ERROR: TIPOS_ERROR, CONF: CONF, LETRAS: LETRAS,
+    puntosReforzar: puntosReforzar, activarReforzar: activarReforzar, graficoSims: graficoSims, fechaCorta: fechaCorta,
+    SUBEJES: SUBEJES, TEMARIO: TEMARIO, ES_PAES: ES_PAES
   };
   // Los módulos cargados después (pruebas oficiales, archivos) registran sus rutas antes de enrutar.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enrutar); else setTimeout(enrutar, 0);

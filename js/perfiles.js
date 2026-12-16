@@ -40,7 +40,7 @@
     var t = TIPOS[p.tipo];
     var activo = P.activo && P.activo.id === p.id && P.listo();
     return '<button type="button" class="card perfil' + (activo ? ' activo' : '') + '" data-entrar="' + p.id + '">' +
-      '<div class="avatar">' + t.icono + '</div><h3>' + U.esc(p.nombre) + '</h3><p class="muted">' + t.sub + (p.pin ? ' · 🔒 con PIN' : '') + '</p>' +
+      '<div class="avatar">' + t.icono + '</div><h3>' + U.esc(p.nombre) + '</h3><p class="muted">' + t.sub + (p.nube ? ' · ☁️ cuenta en la nube' : p.pin ? ' · 🔒 con PIN' : ' · solo este equipo') + '</p>' +
       (activo ? '<span class="badge" style="color:var(--ok)">✔ en uso</span>' : '') + '</button>';
   }
 
@@ -115,6 +115,19 @@
       return;
     }
 
+    if (vista === 'editar-tipo' && P.activo && P.listo()) {
+      var actual = P.activo;
+      A.render('<div class="stack"><h1>¿Qué quieres entrenar?</h1><p class="muted">Tu avance se conserva al cambiar.</p><div class="tipo-opc">' +
+        Object.keys(TIPOS).map(function (k) {
+          var t = TIPOS[k];
+          return '<button type="button" class="card' + (actual.tipo === k ? ' on' : '') + '" data-tipo-perfil="' + k + '"><div class="emoji">' + t.icono + '</div><h3>' + t.sub + '</h3><p class="muted">' + t.desc + '</p></button>';
+        }).join('') + '</div><a class="btn" href="' + (actual.nube ? '#/cuenta' : '#/perfiles') + '">Volver</a></div>');
+      U.$$('[data-tipo-perfil]').forEach(function (b) {
+        b.onclick = function () { P.editar(actual.id, { tipo: b.dataset.tipoPerfil }); recargarEn('#/inicio'); };
+      });
+      return;
+    }
+    if (vista === 'editar' && P.activo && P.activo.nube) { A.ir('#/cuenta'); return; }
     if (vista === 'editar' && P.activo && P.listo()) {
       var act = P.activo, ed = { nombre: act.nombre, tipo: act.tipo };
       A.render('<div class="stack"><h1>Editar perfil</h1><div class="card">' + formulario(ed) +
@@ -142,23 +155,31 @@
     }
 
     // Lista de perfiles
+    var hayNube = window.Nube && Nube.configurada;
+    var nubeActiva = P.lista.some(function (x) { return x.nube; });
     A.render('<div class="stack"><h1>¿Quién va a entrenar?</h1>' +
-      '<p class="muted">Elige tu perfil. Cada uno tiene su propio avance, sus gráficos y sus temas a reforzar.</p>' +
+      (hayNube && !nubeActiva ? '<div class="card callout"><h2>☁️ Entra con tu cuenta</h2><p>Con una cuenta tu avance se guarda en la nube: lo ves desde cualquier computador o celular, y tu profesor puede seguir tu progreso si te unes a su curso.</p>' +
+        '<div class="row"><a class="btn primary" href="#/cuenta">Entrar</a><a class="btn" href="#/cuenta?v=crear">Crear cuenta</a></div></div>' : '') +
+      '<p class="muted">' + (hayNube ? 'O usa un perfil sin cuenta: su avance queda solo en este equipo.' : 'Elige tu perfil. Cada uno tiene su propio avance, sus gráficos y sus temas a reforzar.') + '</p>' +
       '<div class="perfiles">' + P.lista.map(tarjetaPerfil).join('') +
       '<a class="card perfil link" href="#/perfiles?v=nuevo"><div class="avatar">➕</div><h3>Nuevo perfil</h3><p class="muted">Estudiante (PAES) o profesor (ECEP)</p></a></div>' +
-      (P.activo && P.listo() ? '<div class="row"><a class="btn" href="#/perfiles?v=editar">✏️ Editar mi perfil</a><button class="btn ghost" id="pf-salir">Cerrar sesión</button></div>' : '') +
-      '<p class="muted">Los perfiles y su avance se guardan solo en este navegador.</p></div>');
+      (P.activo && P.listo() ? '<div class="row">' + (P.activo.nube ? '<a class="btn" href="#/cuenta">☁️ Mi cuenta</a>' : '<a class="btn" href="#/perfiles?v=editar">✏️ Editar mi perfil</a>') + '<button class="btn ghost" id="pf-salir">Cerrar sesión</button></div>' : '') +
+      '<p class="muted">Los perfiles sin cuenta y su avance se guardan solo en este navegador.</p></div>');
     U.$$('[data-entrar]').forEach(function (b) {
       b.onclick = function () {
         var id = b.dataset.entrar, p = P.lista.find(function (x) { return x.id === id; });
         if (P.activo && P.activo.id === id && P.listo()) { A.ir('#/inicio'); return; }
+        if (p.nube) { P.entrar(id); recargarEn('#/cuenta'); return; }
         if (p.pin) { A.ir('#/perfiles?v=pin&id=' + id); return; }
         P.entrar(id);
         recargarEn('#/inicio');
       };
     });
     var s = U.$('#pf-salir');
-    if (s) s.onclick = function () { P.salir(); recargarEn('#/perfiles'); };
+    if (s) s.onclick = function () {
+      if (P.activo && P.activo.nube && window.Nube) { Nube.salir().then(function () { recargarEn('#/perfiles'); }); return; }
+      P.salir(); recargarEn('#/perfiles');
+    };
   };
 
   encabezado();

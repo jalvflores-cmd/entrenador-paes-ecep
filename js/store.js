@@ -78,9 +78,28 @@
       var p = perfiles.lista.find(function (x) { return x.id === id; });
       if (!p) return;
       if (cambios.nombre) p.nombre = cambios.nombre;
-      if (cambios.tipo) p.tipo = cambios.tipo === 'paes' ? 'paes' : 'ecep';
+      if (cambios.tipo) { p.tipo = cambios.tipo === 'paes' ? 'paes' : 'ecep'; if (p.nube) p.tipoElegido = true; }
       if ('pin' in cambios) p.pin = cambios.pin ? hashPin(cambios.pin) : null;
       escribirJSON(KEY_PERFILES, perfiles);
+    },
+    /* Perfil local asociado a una cuenta de la nube (sin PIN: la cuenta ya pide contraseña). */
+    vincularNube: function (uid, nombre, rol, correo) {
+      var id = 'u' + uid.replace(/-/g, '');
+      var p = perfiles.lista.find(function (x) { return x.id === id; });
+      var tipo = rol === 'profesor' ? 'ecep' : 'paes';
+      if (!p) { p = { id: id, nombre: nombre, tipo: tipo, pin: null, creado: Date.now(), nube: true }; perfiles.lista.push(p); }
+      p.nombre = nombre || p.nombre; p.correo = correo; p.rol = rol; p.uid = uid; p.nube = true;
+      if (!p.tipoElegido) p.tipo = tipo;
+      var cambio = perfiles.activo !== id;
+      perfiles.activo = id;
+      escribirJSON(KEY_PERFILES, perfiles);
+      try { sessionStorage.setItem(KEY_DESBLOQUEO, id); } catch (e) { /* sin almacenamiento */ }
+      return cambio;
+    },
+    /* Al cerrar sesión en la nube se borra la copia local de esa cuenta (queda en la nube). */
+    desvincularNube: function () {
+      var p = perfilActivo();
+      if (p && p.nube) Perfiles.eliminar(p.id);
     },
     eliminar: function (id) {
       perfiles.lista = perfiles.lista.filter(function (x) { return x.id !== id; });
@@ -133,9 +152,25 @@
     if (!Object.keys(estado.semanas).length) reconstruirSemanas();
     return estado;
   }
-  function guardar() {
+  var oyentes = [];
+  /* Guarda en el navegador y avisa a los oyentes (p. ej. la sincronización con la nube). */
+  function guardar(opts) {
+    if (!(opts && opts.sinMarca)) estado._ts = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(estado)); } catch (e) { /* almacenamiento no disponible */ }
+    if (!(opts && opts.silencioso)) oyentes.forEach(function (fn) { try { fn(estado); } catch (e) { /* oyente con error */ } });
   }
+  function alGuardar(fn) { oyentes.push(fn); }
+  /* Reemplaza el estado completo (p. ej. con la copia de la nube) sin volver a subirlo. */
+  function reemplazar(data) {
+    estado = Object.assign(estadoInicial(), data);
+    if (!Object.keys(estado.semanas).length) reconstruirSemanas();
+    guardar({ silencioso: true, sinMarca: true });
+  }
+  /* Lee el progreso guardado de otro perfil de este equipo (para subirlo a una cuenta). */
+  function leerPerfil(id) {
+    try { var r = localStorage.getItem(clavePerfil(id)); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+  }
+  function tieneDatos(e) { return !!(e && ((e.items && Object.keys(e.items).length) || (e.sims && e.sims.length))); }
 
   /* Lunes de la semana de una fecha (clave de los gráficos semanales). */
   function lunes(d) {
@@ -239,6 +274,7 @@
     cargar: cargar, guardar: guardar, get estado() { return estado; },
     hoy: hoy, lunes: lunes, sumarDias: sumarDias, itemEstado: itemEstado, registrar: registrar, vencidos: vencidos,
     dominioSubeje: dominioSubeje, racha: racha, agregarError: agregarError,
-    exportar: exportar, importar: importar, reiniciar: reiniciar, INTERVALOS: INTERVALOS
+    exportar: exportar, importar: importar, reiniciar: reiniciar, INTERVALOS: INTERVALOS,
+    alGuardar: alGuardar, reemplazar: reemplazar, leerPerfil: leerPerfil, tieneDatos: tieneDatos
   };
 })();
