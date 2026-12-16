@@ -109,9 +109,19 @@ end $$;
 revoke all on function public.unirse_curso(text) from public, anon;
 grant execute on function public.unirse_curso(text) to authenticated;
 
+-- ── Acceso de la API (explícito, por si el proyecto no lo da automáticamente) ──
+-- Los usuarios sin sesión (anon) no tienen acceso; las filas que ve cada usuario las limita RLS.
+grant usage on schema public to anon, authenticated;
+revoke all on public.cuentas, public.progreso, public.cursos, public.inscripciones from anon;
+grant select, insert, update, delete on public.progreso, public.cursos to authenticated;
+grant select, delete on public.inscripciones to authenticated;
+revoke insert, update on public.inscripciones from authenticated;
 -- El rol (estudiante/profesor) se fija al crear la cuenta: solo se puede editar el nombre.
-revoke insert, update on public.cuentas from anon, authenticated;
+grant select on public.cuentas to authenticated;
+revoke insert, update, delete on public.cuentas from anon, authenticated;
 grant update (nombre) on public.cuentas to authenticated;
+revoke all on function public.es_profesor_de(uuid), public.inscrito_en(uuid), public.dueno_de(uuid), public.soy_profesor() from public, anon;
+grant execute on function public.es_profesor_de(uuid), public.inscrito_en(uuid), public.dueno_de(uuid), public.soy_profesor() to authenticated;
 
 -- ── Row Level Security ──
 alter table public.cuentas enable row level security;
