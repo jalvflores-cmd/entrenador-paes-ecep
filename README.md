@@ -2,7 +2,7 @@
 
 Entrenador web con dos rutas: **PAES M1 y M2** para estudiantes de enseñanza media y **ECEP Matemática Media** para profesores. Práctica paso a paso, repaso espaciado, práctica intercalada, ensayos y simulaciones con tiempo, juegos, registro de errores, gráficos de avance y puntos a reforzar después de cada evaluación.
 
-**Abrir la plataforma:** https://jalvflores-cmd.github.io/entrenador-matematica/
+**Abrir la plataforma:** https://jalvflores-cmd.github.io/entrenador-paes-ecep/
 
 Funciona en el computador y en el teléfono. Desde el navegador del teléfono se puede instalar con «Agregar a pantalla de inicio». Cada persona crea su perfil (estudiante o profesor, con PIN opcional) y su avance se guarda solo en el navegador de ese dispositivo.
 
