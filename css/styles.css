@@ -272,3 +272,6 @@ input, select, textarea { max-width: 100%; }
 .tipo-opc button.on { border-color: var(--primary); outline: 2px solid var(--primary); }
 .pin-input { letter-spacing: .5em; font-size: 1.4rem; max-width: 10rem; text-align: center; }
 @media (max-width: 640px) { .perfil-btn .nm { display: none; } .perfil-btn { padding: .3rem .5rem; } }
+
+/* ── Nube ── */
+.nube-estado { text-decoration: none; font-size: 1.05rem; padding: .2rem .3rem; border-radius: 999px; }
