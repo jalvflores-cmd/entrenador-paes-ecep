@@ -6,6 +6,6 @@
  * Si se dejan vacías, la app funciona solo con perfiles locales.
  */
 window.ENTRENADOR_NUBE = {
-  url: '',
-  clave: ''
+  url: 'https://nrxmenztjgkrwazfibxg.supabase.co',
+  clave: 'sb_publishable_PgczhxPldtdOKmLz3L8MCg_7VanZMQh'
 };
