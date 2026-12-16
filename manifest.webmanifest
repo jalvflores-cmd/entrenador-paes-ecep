@@ -1,0 +1,15 @@
+{
+  "name": "Entrenador Matemática · PAES y ECEP",
+  "short_name": "Entrenador",
+  "description": "Entrenador de Matemática: PAES M1 y M2 para estudiantes de media y ECEP Matemática Media para profesores.",
+  "lang": "es-CL",
+  "start_url": "./index.html#/inicio",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#2f6fde",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

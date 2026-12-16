@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrenador Matemática · PAES y ECEP</title>
+  <meta name="description" content="Entrenador de Matemática: PAES M1 y M2 para estudiantes de enseñanza media y ECEP Matemática Media para profesores. Práctica paso a paso, repaso espaciado, ensayos, gráficos de avance y temas a reforzar.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+  <meta name="theme-color" content="#2f6fde">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Entrenador">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/inicio">📐 <span>Entrenador</span><b class="full">&nbsp;Matemática</b></a>
+      <nav class="nav" aria-label="Secciones">
+        <a href="#/inicio" data-r="inicio">Inicio</a>
+        <a href="#/practica" data-r="practica">Práctica</a>
+        <a href="#/simulacion" data-r="simulacion">Simulación</a>
+        <a href="#/archivos" data-r="archivos">Mis pruebas</a>
+        <a href="#/juegos" data-r="juegos">Juegos</a>
+        <a href="#/errores" data-r="errores">Errores</a>
+        <a href="#/progreso" data-r="progreso">Progreso</a>
+        <a href="#/curriculo" data-r="curriculo">Temario</a>
+      </nav>
+      <button class="theme-btn" id="theme" aria-label="Cambiar tema claro/oscuro" title="Tema claro/oscuro">🌓</button>
+    </div>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <footer class="foot">Pruebas PAES: DEMRE, Universidad de Chile. Pruebas ECEP anteriores: CPEIP, Mineduc.<br>Temario: CPEIP, Instrumento de Evaluación de Conocimientos Específicos y Pedagógicos 2026, Educación Media Matemática. Herramienta de estudio no oficial. Cada perfil guarda su avance solo en este navegador.</footer>
+
+  <script src="js/data/temario.js"></script>
+  <script src="js/data/preguntas-numeros-algebra.js"></script>
+  <script src="js/data/preguntas-geometria-datos.js"></script>
+  <script src="js/data/preguntas-pedagogia.js"></script>
+  <script src="js/data/demre-oficiales.js"></script>
+  <script src="js/data/ecep-anteriores.js"></script>
+  <script src="js/propias.js"></script>
+  <script src="js/banco-oficial.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/graficos.js"></script>
+  <script src="js/juegos.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ensayos.js"></script>
+  <script src="js/archivos.js"></script>
+  <script src="js/perfiles.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  </script>
+</body>
+</html>
