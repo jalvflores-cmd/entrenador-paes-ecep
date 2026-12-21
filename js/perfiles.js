@@ -7,9 +7,16 @@
 (function () {
   var A = window.App, U = window.U, P = window.Perfiles;
   var TIPOS = {
-    paes: { icono: '🎓', titulo: 'Estudiante de enseñanza media', sub: 'Entrenador PAES-ECEP · PAES Matemática M1 y M2', desc: 'Preguntas reales PAES del DEMRE y del entrenador, ensayos cronometrados y temas por eje.' },
+    paes: { icono: '🎓', titulo: 'Estudiante de enseñanza media', sub: 'Entrenador PAES-ECEP · todas las pruebas PAES', desc: 'Competencia Lectora, Matemática M1 y M2, Historia y Ciencias con las pruebas oficiales del DEMRE, ensayos cronometrados y temas por eje; la asignatura se elige en el inicio.' },
     ecep: { icono: '🧑‍🏫', titulo: 'Profesor o profesora', sub: 'Entrenador PAES-ECEP · ECEP Matemática Media o Educación Parvularia', desc: 'Temario ECEP 2026 completo y pruebas ECEP 2017–2024. Matemática incluye el dominio pedagógico y la PAES como banco; la asignatura se elige en el inicio.' }
   };
+
+  /* Asignatura con la que entrena el perfil (se elige tocándola en el catálogo del inicio). */
+  function nombreAsig(p) {
+    var a = (window.ENTRENADOR_ASIGNATURAS || {})[p.asig];
+    if (a && a.modo === p.tipo) return a.nombre;
+    return p.tipo === 'ecep' ? 'ECEP Matemática Media' : 'PAES Matemática M1 y M2';
+  }
 
   /* Encabezado: nombre del entrenador, perfil activo y nombres de las secciones según el modo. */
   function encabezado() {
@@ -20,7 +27,7 @@
     var sim = U.$('.nav a[data-r="simulacion"]'); if (sim) sim.textContent = paes ? 'Ensayo' : 'Simulación';
     var prog = U.$('.nav a[data-r="progreso"]'); if (prog) prog.textContent = 'Mi avance';
     var tem = U.$('.nav a[data-r="curriculo"]'); if (tem) tem.textContent = paes ? 'Ejes' : 'Temario';
-    var jue = U.$('.nav a[data-r="juegos"]'); if (jue) jue.style.display = A && A.ES_PAR ? 'none' : ''; // los juegos son de Matemática
+    var jue = U.$('.nav a[data-r="juegos"]'); if (jue) jue.style.display = A && A.ES_MAT === false ? 'none' : ''; // los juegos son de Matemática
     var nav = U.$('.nav'); if (nav) nav.style.visibility = P.listo() ? '' : 'hidden';
     var btn = U.$('#perfil-btn');
     if (!btn) {
@@ -41,7 +48,7 @@
     var t = TIPOS[p.tipo];
     var activo = P.activo && P.activo.id === p.id && P.listo();
     return '<button type="button" class="card perfil' + (activo ? ' activo' : '') + '" data-entrar="' + p.id + '">' +
-      '<div class="avatar">' + t.icono + '</div><h3>' + U.esc(p.nombre) + '</h3><p class="muted">' + (p.tipo === 'ecep' ? 'Entrenador PAES-ECEP · ' + (p.asig === 'par' ? 'ECEP Educación Parvularia' : 'ECEP Matemática Media') : t.sub) + (p.nube ? ' · ☁️ cuenta en la nube' : p.pin ? ' · 🔒 con PIN' : ' · solo este equipo') + '</p>' +
+      '<div class="avatar">' + t.icono + '</div><h3>' + U.esc(p.nombre) + '</h3><p class="muted">' + 'Entrenador PAES-ECEP · ' + nombreAsig(p) + (p.nube ? ' · ☁️ cuenta en la nube' : p.pin ? ' · 🔒 con PIN' : ' · solo este equipo') + '</p>' +
       (activo ? '<span class="badge" style="color:var(--ok)">✔ en uso</span>' : '') + '</button>';
   }
 

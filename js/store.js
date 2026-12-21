@@ -40,6 +40,8 @@
   function perfilActivo() {
     return perfiles.lista.find(function (p) { return p.id === perfiles.activo; }) || null;
   }
+  var ASIGS = { ecep: ['mat', 'par'], paes: ['mat', 'cl', 'his', 'bio', 'fis', 'qui', 'tp'] };
+  function asigValida(tipo, asig) { return (ASIGS[tipo] || ASIGS.ecep).indexOf(asig) >= 0 ? asig : 'mat'; }
   function clavePerfil(id) { return id === 'p0' ? KEY_ANTIGUA : 'entrenador-progreso-' + id; }
   function desbloqueado(p) {
     if (!p || !p.pin) return true;
@@ -50,8 +52,11 @@
     get lista() { return perfiles.lista; },
     get activo() { return perfilActivo(); },
     get modo() { var p = perfilActivo(); return p ? p.tipo : 'ecep'; },
-    /* Asignatura ECEP del perfil de profesor/a: 'mat' (Educación Media Matemática) o 'par' (Educación Parvularia). */
-    get asig() { var p = perfilActivo(); return p && p.tipo === 'ecep' && p.asig === 'par' ? 'par' : 'mat'; },
+    /*
+     * Asignatura del perfil: 'mat' (Matemática) por defecto. Profesor/a (ECEP): 'par' (Educación Parvularia).
+     * Estudiante (PAES): 'cl' (Competencia Lectora), 'his' (Historia y Ciencias Sociales), 'bio', 'fis', 'qui' o 'tp' (Ciencias).
+     */
+    get asig() { var p = perfilActivo(); return p ? asigValida(p.tipo, p.asig) : 'mat'; },
     listo: function () { var p = perfilActivo(); return !!p && desbloqueado(p); },
     crear: function (nombre, tipo, pin) {
       var id = 'p' + Date.now().toString(36);
@@ -81,7 +86,7 @@
       if (!p) return;
       if (cambios.nombre) p.nombre = cambios.nombre;
       if (cambios.tipo) { p.tipo = cambios.tipo === 'paes' ? 'paes' : 'ecep'; if (p.nube) p.tipoElegido = true; }
-      if (cambios.asig) p.asig = cambios.asig === 'par' ? 'par' : 'mat';
+      if (cambios.asig) p.asig = asigValida(p.tipo, cambios.asig);
       if ('pin' in cambios) p.pin = cambios.pin ? hashPin(cambios.pin) : null;
       escribirJSON(KEY_PERFILES, perfiles);
     },

@@ -147,3 +147,57 @@ bancoPar.forEach((q) => { if (q.alts.filter((a) => a.ok).length !== 1 || !/^EP-/
 console.log(`Pruebas ECEP Educación Parvularia: ${ctxP.window.ECEP_PARVULARIA.length} (${nP} preguntas)`, JSON.stringify(usoPar));
 if (erroresP.length) { console.error(erroresP.join('\n')); process.exit(1); }
 console.log('✔ ECEP Educación Parvularia válida');
+
+// PAES Competencia Lectora, Historia y Ciencias (DEMRE): enlaces oficiales, claves, subejes del temario y paso al banco
+const ctxA = { window: {}, console };
+vm.createContext(ctxA);
+['data/pruebas.js', 'data/temario.js', 'data/paes-lectora.js', 'data/paes-historia.js', 'data/paes-ciencias.js']
+  .forEach((f) => vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), ctxA, { filename: f }));
+const erroresA = [];
+const ASIG_PRUEBA = { CL: 'cl', HCS: 'his', BIO: 'bio', FIS: 'fis', QUI: 'qui', TP: 'tp' };
+const usoA = {};
+let nA = 0, nValidas = 0;
+const idsA = new Set();
+ctxA.window.PAES_PRUEBAS.forEach((p) => {
+  if (idsA.has(p.id)) erroresA.push(`${p.id}: id repetido`);
+  idsA.add(p.id);
+  if (ASIG_PRUEBA[p.prueba] !== p.asig) erroresA.push(`${p.id}: asignatura ${p.asig} no corresponde a ${p.prueba}`);
+  if (!ctxA.window.ENTRENADOR_ASIGNATURAS[p.asig]) erroresA.push(`${p.id}: asignatura ${p.asig} no declarada`);
+  ['pdf', 'clavijero', 'pagina'].forEach((k) => { if (!/^https:\/\/(historico\.)?demre\.cl\//.test(p[k])) erroresA.push(`${p.id}: enlace ${k} no oficial`); });
+  if (!p.forma || !p.minutos) erroresA.push(`${p.id}: falta forma o minutos`);
+  const total = { CL: 65, HCS: 65 }[p.prueba] || 80;
+  if (!p.seleccion && p.items.length !== total) erroresA.push(`${p.id}: tiene ${p.items.length} preguntas, se esperaban ${total}`);
+  let ult = 0;
+  p.items.forEach((it) => {
+    nA++;
+    if (it.n <= ult) erroresA.push(`${p.id} #${it.n}: numeración no creciente`);
+    ult = it.n;
+    const letras = 'ABCDE'.slice(0, it.o || 4);
+    if (it.k !== null && !letras.includes(it.k)) erroresA.push(`${p.id} #${it.n}: clave ${it.k} inválida`);
+    if (it.k) nValidas++;
+    const sub = ctxA.window.ECEP_SUBEJES[it.s];
+    if (!sub || !(sub.asigs || []).includes(p.asig)) erroresA.push(`${p.id} #${it.n}: subeje ${it.s} no es de ${p.asig}`);
+    if (!it.t) erroresA.push(`${p.id} #${it.n}: sin tema`);
+    if (ctxA.window.ENTRENADOR_ASIGNATURAS[p.asig].ciencias && !['MC', 'ME', 'MTP'].includes(it.m)) erroresA.push(`${p.id} #${it.n}: módulo ${it.m}`);
+    usoA[p.asig + ':' + it.s] = (usoA[p.asig + ':' + it.s] || 0) + 1;
+  });
+});
+Object.keys(ctxA.window.ENTRENADOR_ASIGNATURAS).filter((a) => ctxA.window.ENTRENADOR_ASIGNATURAS[a].modo === 'paes').forEach((a) => {
+  const tem = ctxA.window[ctxA.window.ENTRENADOR_ASIGNATURAS[a].temario];
+  if (!tem) { erroresA.push(`${a}: falta el temario`); return; }
+  tem.forEach((d) => d.subejes.forEach((s) => {
+    if (!s.indicadores.length) erroresA.push(`subeje ${s.id}: sin indicadores`);
+    if (!usoA[a + ':' + s.id]) erroresA.push(`${a}: subeje ${s.id} sin preguntas`);
+  }));
+});
+const ctxAB = { window: Object.assign({}, ctxA.window, { ECEP_BANCO: [], ECEP_ANTERIORES: [], DEMRE_PRUEBAS: [] }), location: { hostname: 'localhost' }, document: { addEventListener() {} }, console };
+vm.createContext(ctxAB);
+vm.runInContext(fs.readFileSync(path.join(raiz, 'banco-oficial.js'), 'utf8'), ctxAB, { filename: 'banco-oficial.js' });
+const bancoA = ctxAB.window.ECEP_BANCO.filter((q) => ASIG_PRUEBA[q.paes]);
+if (bancoA.length !== nValidas) erroresA.push(`al banco pasaron ${bancoA.length} de ${nValidas} preguntas con clave`);
+bancoA.forEach((q) => { if (q.alts.filter((a) => a.ok).length !== 1 || q.asig !== ASIG_PRUEBA[q.paes]) erroresA.push(`${q.id}: ítem del banco inválido`); });
+const porAsig = {};
+bancoA.forEach((q) => { porAsig[q.asig] = (porAsig[q.asig] || 0) + 1; });
+console.log(`Pruebas PAES Lectora, Historia y Ciencias: ${ctxA.window.PAES_PRUEBAS.length} (${nA} preguntas, ${nValidas} con clave)`, JSON.stringify(porAsig));
+if (erroresA.length) { console.error([...new Set(erroresA)].slice(0, 40).join('\n')); process.exit(1); }
+console.log('✔ Pruebas PAES de Lectora, Historia y Ciencias válidas');

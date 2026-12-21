@@ -36,14 +36,34 @@
     });
   }
 
+  var MODULO = { MC: 'módulo común', ME: 'módulo electivo', MTP: 'módulo técnico profesional' };
+  /* Pista y nota para el aula de las asignaturas PAES distintas de Matemática. */
+  var GUIA = {
+    cl: {
+      pista: 'Vuelve a la lectura en el cuadernillo y ubica el párrafo o la parte a la que se refiere la pregunta. Distingue si te pide algo dicho (localizar), algo que se deduce (interpretar) o un juicio sobre el texto (evaluar), y descarta las alternativas que el texto no respalda.',
+      ped: 'Para estudiar: anota qué marca del texto (palabra, conector, párrafo) justifica la clave y qué parte de cada distractor no coincide con la lectura.'
+    },
+    his: {
+      pista: 'En el cuadernillo, identifica el proceso histórico o el concepto y la época o el contexto. Si hay una fuente (texto, mapa, gráfico), lee qué afirma y descarta las alternativas que no se desprenden de ella o mezclan periodos.',
+      ped: 'Para estudiar: escribe en una línea qué proceso, concepto o institución evalúa la pregunta y por qué cada distractor es anacrónico, parcial o no se sigue de la fuente.'
+    },
+    cie: {
+      pista: 'En el cuadernillo, identifica la variable o el fenómeno en estudio y lo que piden (hipótesis, procedimiento, resultado o conclusión). Anota los datos de tablas o gráficos antes de mirar las alternativas.',
+      ped: 'Para estudiar: relaciona la pregunta con su área temática y con la habilidad científica (plantear preguntas, planificar, analizar evidencia, evaluar o comunicar) y anota qué error conceptual representa cada distractor.'
+    }
+  };
+  var CIENCIAS = { bio: 1, fis: 1, qui: 1, tp: 1 };
+
   function aItem(p, it, origen) {
     var sub = it.s || subeje(it.e, it.t);
     var ecep = origen === 'ECEP';
     var par = p.asig === 'par';
+    var asig = p.asig || 'mat';
+    var guia = GUIA[CIENCIAS[asig] ? 'cie' : asig];
     var subInfo = (window.ECEP_SUBEJES || {})[sub];
     if (!sub || !it.k) return null; // sin eje del temario o pregunta eliminada
     var n = it.o || 4;
-    var nombre = origen === 'DEMRE' ? 'PAES ' + p.prueba + ' · ' + p.nombre + ' · forma ' + p.forma : p.nombre;
+    var nombre = origen === 'DEMRE' ? (p.nombreAsig || 'PAES ' + p.prueba) + ' · ' + p.nombre + ' · forma ' + p.forma : p.nombre;
     var fuente = origen === 'DEMRE' ? 'DEMRE ' + p.prueba + ' ' + p.nombre.replace(/ \(.*\)$/, '').replace('PAES ', '') + ', p. ' + it.n
       : (ecep ? p.nombre.replace(/ \(.*\)$/, '') + ' (CPEIP), p. ' + it.n : p.nombre + ', p. ' + it.n);
     // En la versión pública (GitHub Pages) los cuadernillos ECEP no se redistribuyen: se abre la página donde están publicados.
@@ -53,10 +73,10 @@
       : (p.archivo ? '<button class="btn small" data-archivo="' + esc(p.archivo) + '">📄 Abrir cuadernillo</button>' : '');
     return {
       id: 'OF:' + p.id + ':' + it.n,
-      sub: sub, dif: 2, asig: par ? 'par' : 'mat', paes: origen === 'DEMRE' ? p.prueba : null,
+      sub: sub, dif: 2, asig: asig, paes: origen === 'DEMRE' ? p.prueba : null, modulo: it.m || null,
       oficial: origen === 'DEMRE', ecep: ecep, propia: origen === 'propia', fijo: true, fuente: fuente,
       enun: '<div class="of-ref"><div><span class="of-n">' + it.n + '</span></div><div><b>Responde la pregunta ' + it.n + ' del cuadernillo</b><br>' +
-        '<span class="muted">' + esc(nombre) + '</span><br><span class="muted">Tema: ' + esc(it.t) + (it.f ? ' · 📊 incluye figura, tabla o gráfico' : '') + '</span>' +
+        '<span class="muted">' + esc(nombre) + '</span><br><span class="muted">Tema: ' + esc(it.t) + (it.f ? ' · 📊 incluye figura, tabla o gráfico' : '') + (it.o === 5 ? ' · alternativas A a E' : '') + '</span>' +
         (enlace ? '<div class="row" style="margin-top:.5rem">' + enlace + '</div>' : '') + '</div></div>',
       alts: LETRAS.slice(0, n).split('').map(function (L) {
         var ok = L === it.k;
@@ -67,10 +87,12 @@
         };
       }),
       pasos: [],
-      pista: par
+      pista: guia ? guia.pista : par
         ? 'En el cuadernillo, identifica el nivel (Sala Cuna, Medio o Transición), el núcleo y el objetivo de aprendizaje o concepto que se pregunta. Descarta las alternativas que no corresponden a ese nivel o que no se relacionan directamente con el objetivo.'
         : 'En el cuadernillo, subraya qué te piden y anota los datos antes de mirar las alternativas. Luego descarta las que no cumplan alguna condición.',
-      ped: par
+      ped: guia
+        ? 'Pregunta real de la ' + esc(p.nombreAsig || 'PAES') + ' (' + esc(subInfo ? subInfo.dominioNombre + ' · ' + subInfo.nombre : sub) + (it.m ? ', ' + MODULO[it.m] : '') + '). ' + guia.ped
+        : par
         ? 'Pregunta real de ' + esc(p.nombre) + ' (' + esc(subInfo ? subInfo.nombre : sub) + '). ' +
           'Para el aula: relaciona la situación con las Bases Curriculares 2018 (núcleo, OA y principio pedagógico) y piensa qué práctica de la educadora representa cada distractor.'
         : 'Pregunta real de ' + (origen === 'DEMRE' ? 'la PAES ' + p.prueba : esc(p.nombre)) + ' (' + (NOMBRE_EJE[it.e] || it.e) + '). ' +
@@ -80,6 +102,11 @@
 
   var nuevos = [];
   (window.DEMRE_PRUEBAS || []).forEach(function (p) {
+    p.items.forEach(function (it) { var q = aItem(p, it, 'DEMRE'); if (q) nuevos.push(q); });
+  });
+  var NOMBRE_PRUEBA = { CL: 'PAES de Competencia Lectora', HCS: 'PAES de Historia y Ciencias Sociales', BIO: 'PAES de Ciencias · Biología', FIS: 'PAES de Ciencias · Física', QUI: 'PAES de Ciencias · Química', TP: 'PAES de Ciencias · Técnico Profesional' };
+  (window.PAES_PRUEBAS || []).forEach(function (p) {
+    p.nombreAsig = NOMBRE_PRUEBA[p.prueba] || 'PAES';
     p.items.forEach(function (it) { var q = aItem(p, it, 'DEMRE'); if (q) nuevos.push(q); });
   });
   (window.ECEP_ANTERIORES || []).concat(window.ECEP_PARVULARIA || []).forEach(function (p) {
