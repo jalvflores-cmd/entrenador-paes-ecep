@@ -109,3 +109,41 @@ ctxE.window.ECEP_ANTERIORES.forEach((p) => {
 console.log(`Pruebas ECEP anteriores: ${ctxE.window.ECEP_ANTERIORES.length} (${nE} preguntas)`);
 if (erroresE.length) { console.error(erroresE.join('\n')); process.exit(1); }
 console.log('✔ Pruebas ECEP anteriores válidas');
+
+// ECEP Educación Parvularia: temario 2026, pruebas 2017–2024 y su paso al banco
+const ctxP = { window: {}, console };
+vm.createContext(ctxP);
+['data/temario.js', 'data/ecep-parvularia.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), ctxP, { filename: f }));
+const erroresP = [];
+const subsPar = new Set();
+ctxP.window.ECEP_TEMARIO_PARVULARIA.forEach((d) => d.subejes.forEach((s) => {
+  if (!/^EP-/.test(s.id)) erroresP.push(`subeje ${s.id}: debe empezar con EP-`);
+  if (!s.indicadores.length) erroresP.push(`subeje ${s.id}: sin indicadores`);
+  subsPar.add(s.id);
+}));
+const usoPar = {};
+let nP = 0;
+ctxP.window.ECEP_PARVULARIA.forEach((p) => {
+  if (p.asig !== 'par') erroresP.push(`${p.id}: falta asig 'par'`);
+  if (!/^https:\/\//.test(p.web)) erroresP.push(`${p.id}: falta el enlace al cuadernillo`);
+  p.items.forEach((it, i) => {
+    nP++;
+    if (it.n !== i + 1) erroresP.push(`${p.id} #${it.n}: numeración no correlativa`);
+    if (!'ABCD'.includes(it.k) || it.k.length !== 1) erroresP.push(`${p.id} #${it.n}: clave ${it.k} inválida`);
+    if (!subsPar.has(it.s)) erroresP.push(`${p.id} #${it.n}: subeje ${it.s}`);
+    if (!it.t) erroresP.push(`${p.id} #${it.n}: sin tema`);
+    usoPar[it.s] = (usoPar[it.s] || 0) + 1;
+  });
+});
+subsPar.forEach((s) => { if (!usoPar[s]) erroresP.push(`subeje ${s} sin preguntas`); });
+if (Object.keys(ctxP.window.ECEP_SUBEJES).filter((k) => /^EP-/.test(k)).length !== subsPar.size) erroresP.push('los subejes de Parvularia no quedaron en ECEP_SUBEJES');
+// Las preguntas pasan al banco con la asignatura marcada
+const ctxB = { window: Object.assign({}, ctxP.window, { ECEP_BANCO: [], ECEP_ANTERIORES: [] }), location: { hostname: 'localhost' }, document: { addEventListener() {} }, console };
+vm.createContext(ctxB);
+vm.runInContext(fs.readFileSync(path.join(raiz, 'banco-oficial.js'), 'utf8'), ctxB, { filename: 'banco-oficial.js' });
+const bancoPar = ctxB.window.ECEP_BANCO.filter((q) => q.asig === 'par');
+if (bancoPar.length !== nP) erroresP.push(`al banco pasaron ${bancoPar.length} de ${nP} preguntas`);
+bancoPar.forEach((q) => { if (q.alts.filter((a) => a.ok).length !== 1 || !/^EP-/.test(q.sub)) erroresP.push(`${q.id}: ítem del banco inválido`); });
+console.log(`Pruebas ECEP Educación Parvularia: ${ctxP.window.ECEP_PARVULARIA.length} (${nP} preguntas)`, JSON.stringify(usoPar));
+if (erroresP.length) { console.error(erroresP.join('\n')); process.exit(1); }
+console.log('✔ ECEP Educación Parvularia válida');
