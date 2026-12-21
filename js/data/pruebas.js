@@ -1,8 +1,10 @@
 /*
  * Catálogo del Entrenador PAES-ECEP: todas las pruebas que el entrenador puede llegar a cubrir.
  *
- * Hoy están disponibles Matemática (PAES M1, PAES M2 y ECEP Educación Media Matemática) y ECEP Educación Parvularia.
- * Las pruebas ECEP con `asig` se pueden elegir desde el inicio del perfil de profesor/a (Perfiles.asig).
+ * Hoy están disponibles todas las pruebas PAES (Competencia Lectora, M1, M2, Historia y Ciencias Sociales y las cuatro
+ * de Ciencias) y, en la ECEP, Educación Media Matemática y Educación Parvularia.
+ * Las pruebas con `asig` se eligen tocándolas en el catálogo del inicio (Perfiles.asig): el estudiante entre las PAES
+ * y el profesor/a entre las ECEP disponibles. Cada asignatura tiene su temario, su banco y su avance.
  * Para sumar una asignatura nueva:
  *   1. Cambiar su `estado` a 'disponible' (o 'en preparación' mientras se carga material).
  *   2. Agregar su temario y su banco de preguntas en js/data/ (mismo formato que temario.js y preguntas-*.js).
@@ -19,16 +21,16 @@ window.ENTRENADOR_PRUEBAS = {
     fuente: 'DEMRE, Universidad de Chile',
     grupos: [
       { nombre: 'Obligatorias', pruebas: [
-        { id: 'paes-cl', nombre: 'Competencia Lectora', estado: 'pronto' },
-        { id: 'paes-m1', nombre: 'Competencia Matemática 1 (M1)', estado: 'disponible' }
+        { id: 'paes-cl', nombre: 'Competencia Lectora', estado: 'disponible', asig: 'cl' },
+        { id: 'paes-m1', nombre: 'Competencia Matemática 1 (M1)', estado: 'disponible', asig: 'mat' }
       ] },
       { nombre: 'Electivas', pruebas: [
-        { id: 'paes-m2', nombre: 'Competencia Matemática 2 (M2)', estado: 'disponible' },
-        { id: 'paes-hcs', nombre: 'Historia y Ciencias Sociales', estado: 'pronto' },
-        { id: 'paes-bio', nombre: 'Ciencias · Biología', estado: 'pronto' },
-        { id: 'paes-fis', nombre: 'Ciencias · Física', estado: 'pronto' },
-        { id: 'paes-qui', nombre: 'Ciencias · Química', estado: 'pronto' },
-        { id: 'paes-tp', nombre: 'Ciencias · Técnico Profesional', estado: 'pronto' }
+        { id: 'paes-m2', nombre: 'Competencia Matemática 2 (M2)', estado: 'disponible', asig: 'mat' },
+        { id: 'paes-hcs', nombre: 'Historia y Ciencias Sociales', estado: 'disponible', asig: 'his' },
+        { id: 'paes-bio', nombre: 'Ciencias · Biología', estado: 'disponible', asig: 'bio' },
+        { id: 'paes-fis', nombre: 'Ciencias · Física', estado: 'disponible', asig: 'fis' },
+        { id: 'paes-qui', nombre: 'Ciencias · Química', estado: 'disponible', asig: 'qui' },
+        { id: 'paes-tp', nombre: 'Ciencias · Técnico Profesional', estado: 'disponible', asig: 'tp' }
       ] }
     ]
   },
@@ -64,4 +66,25 @@ window.ENTRENADOR_PRUEBAS = {
       ] }
     ]
   }
+};
+
+/*
+ * Asignaturas del entrenador distintas de Matemática (la de Matemática usa js/data/temario.js y los bancos propios).
+ * modo: 'paes' (estudiante) o 'ecep' (profesor/a) · temario: nombre de la variable global con los dominios
+ * prueba: código de la prueba en el banco · oficial: preguntas y minutos de la prueba completa (DEMRE).
+ */
+window.ENTRENADOR_ASIGNATURAS = {
+  par: { modo: 'ecep', nombre: 'ECEP Educación Parvularia', corto: 'Educación Parvularia', temario: 'ECEP_TEMARIO_PARVULARIA', prueba: 'ECEP' },
+  cl: { modo: 'paes', nombre: 'PAES Competencia Lectora', corto: 'Competencia Lectora', temario: 'PAES_TEMARIO_CL', prueba: 'CL', oficial: { preguntas: 65, minutos: 150 },
+    desc: 'Prepara la PAES de Competencia Lectora con las pruebas oficiales del DEMRE (2023 a 2027): localizar, interpretar y evaluar en textos literarios y no literarios.' },
+  his: { modo: 'paes', nombre: 'PAES Historia y Ciencias Sociales', corto: 'Historia y Ciencias Sociales', temario: 'PAES_TEMARIO_HCS', prueba: 'HCS', oficial: { preguntas: 65, minutos: 120 },
+    desc: 'Prepara la PAES de Historia y Ciencias Sociales con las pruebas oficiales del DEMRE (2023 a 2027), por eje: Historia, Formación ciudadana y Sistema económico.' },
+  bio: { modo: 'paes', nombre: 'PAES Ciencias · Biología', corto: 'Ciencias · Biología', temario: 'PAES_TEMARIO_CIE', prueba: 'BIO', ciencias: true, oficial: { preguntas: 80, minutos: 160 },
+    desc: 'Prepara la PAES de Ciencias con módulo electivo de Biología: el módulo común (Biología, Física y Química) y el electivo, con las pruebas oficiales del DEMRE (2023 a 2027).' },
+  fis: { modo: 'paes', nombre: 'PAES Ciencias · Física', corto: 'Ciencias · Física', temario: 'PAES_TEMARIO_CIE', prueba: 'FIS', ciencias: true, oficial: { preguntas: 80, minutos: 160 },
+    desc: 'Prepara la PAES de Ciencias con módulo electivo de Física: el módulo común (Biología, Física y Química) y el electivo, con las pruebas oficiales del DEMRE (2023 a 2027).' },
+  qui: { modo: 'paes', nombre: 'PAES Ciencias · Química', corto: 'Ciencias · Química', temario: 'PAES_TEMARIO_CIE', prueba: 'QUI', ciencias: true, oficial: { preguntas: 80, minutos: 160 },
+    desc: 'Prepara la PAES de Ciencias con módulo electivo de Química: el módulo común (Biología, Física y Química) y el electivo, con las pruebas oficiales del DEMRE (2023 a 2027).' },
+  tp: { modo: 'paes', nombre: 'PAES Ciencias · Técnico Profesional', corto: 'Ciencias · Técnico Profesional', temario: 'PAES_TEMARIO_CIE', prueba: 'TP', ciencias: true, oficial: { preguntas: 80, minutos: 160 },
+    desc: 'Prepara la PAES de Ciencias Técnico Profesional: el módulo común y el módulo técnico profesional, con las pruebas oficiales del DEMRE (2023 a 2027).' }
 };
