@@ -1,0 +1,23 @@
+# Evita que Supabase (plan gratuito) pause el proyecto tras 7 días sin actividad:
+# cada 3 días llama a la función public.latido() (ver supabase/esquema.sql).
+# Usa la clave pública que ya está en js/config-nube.js; no necesita secretos.
+name: Latido Supabase
+on:
+  schedule:
+    - cron: '17 11 */3 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Llamar a latido()
+        run: |
+          URL=$(sed -n "s/^ *url: *'\([^']*\)'.*/\1/p" js/config-nube.js)
+          CLAVE=$(sed -n "s/^ *clave: *'\([^']*\)'.*/\1/p" js/config-nube.js)
+          test -n "$URL" && test -n "$CLAVE"
+          curl -fsS -X POST "$URL/rest/v1/rpc/latido" \
+            -H "apikey: $CLAVE" -H "Content-Type: application/json" -d '{}'
+          echo
