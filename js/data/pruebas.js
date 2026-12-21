@@ -1,7 +1,8 @@
 /*
  * Catálogo del Entrenador PAES-ECEP: todas las pruebas que el entrenador puede llegar a cubrir.
  *
- * Hoy está disponible Matemática (PAES M1, PAES M2 y ECEP Educación Media Matemática).
+ * Hoy están disponibles Matemática (PAES M1, PAES M2 y ECEP Educación Media Matemática) y ECEP Educación Parvularia.
+ * Las pruebas ECEP con `asig` se pueden elegir desde el inicio del perfil de profesor/a (Perfiles.asig).
  * Para sumar una asignatura nueva:
  *   1. Cambiar su `estado` a 'disponible' (o 'en preparación' mientras se carga material).
  *   2. Agregar su temario y su banco de preguntas en js/data/ (mismo formato que temario.js y preguntas-*.js).
@@ -37,7 +38,7 @@ window.ENTRENADOR_PRUEBAS = {
     fuente: 'CPEIP, Mineduc',
     grupos: [
       { nombre: 'Educación Media', pruebas: [
-        { id: 'ecep-em-mat', nombre: 'Matemática', estado: 'disponible' },
+        { id: 'ecep-em-mat', nombre: 'Matemática', estado: 'disponible', asig: 'mat' },
         { id: 'ecep-em-len', nombre: 'Lengua y Literatura', estado: 'pronto' },
         { id: 'ecep-em-his', nombre: 'Historia, Geografía y Ciencias Sociales', estado: 'pronto' },
         { id: 'ecep-em-bio', nombre: 'Biología', estado: 'pronto' },
@@ -55,7 +56,7 @@ window.ENTRENADOR_PRUEBAS = {
         { id: 'ecep-eb-edf', nombre: 'Educación Física', estado: 'pronto' }
       ] },
       { nombre: 'Educación Parvularia y Educación Especial', pruebas: [
-        { id: 'ecep-par', nombre: 'Educación Parvularia', estado: 'pronto' },
+        { id: 'ecep-par', nombre: 'Educación Parvularia', estado: 'disponible', asig: 'par' },
         { id: 'ecep-esp', nombre: 'Educación Especial (todas las menciones)', estado: 'pronto' }
       ] },
       { nombre: 'Técnico Profesional', pruebas: [

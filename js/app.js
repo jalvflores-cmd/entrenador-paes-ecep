@@ -13,13 +13,24 @@
   var MODO = window.Perfiles ? Perfiles.modo : 'ecep';
   var ES_PAES = MODO === 'paes';
   var NOMBRE_APP = 'Entrenador PAES-ECEP';
+  /*
+   * Asignatura ECEP del perfil de profesor/a: 'mat' (Educación Media Matemática) o 'par' (Educación Parvularia).
+   * Cada asignatura tiene su temario y su banco; los subejes de Parvularia empiezan con «EP-».
+   */
+  var ASIG = !ES_PAES && window.Perfiles && Perfiles.asig === 'par' ? 'par' : 'mat';
+  var ES_PAR = ASIG === 'par';
+  var NOMBRE_ASIG = ES_PAR ? 'ECEP Educación Parvularia' : 'ECEP Matemática Media';
+  function esPar(sub) { return String(sub).indexOf('EP-') === 0; }
   var BANCO = window.ECEP_BANCO.filter(function (q) {
+    if (ES_PAR) return esPar(q.sub);
+    if (esPar(q.sub)) return false;
     return !ES_PAES || (q.sub.charAt(0) !== 'P' && (q.paes || q.propia));
   });
-  var TEMARIO = window.ECEP_TEMARIO.filter(function (d) { return !ES_PAES || d.id !== 'P'; });
+  var TEMARIO = ES_PAR ? window.ECEP_TEMARIO_PARVULARIA
+    : window.ECEP_TEMARIO.filter(function (d) { return !ES_PAES || d.id !== 'P'; });
   var SUBEJES = {};
   Object.keys(window.ECEP_SUBEJES).forEach(function (k) {
-    if (!ES_PAES || k.charAt(0) !== 'P') SUBEJES[k] = window.ECEP_SUBEJES[k];
+    if (ES_PAR ? esPar(k) : !esPar(k) && (!ES_PAES || k.charAt(0) !== 'P')) SUBEJES[k] = window.ECEP_SUBEJES[k];
   });
   var LETRAS = 'ABCDE';
   var META_SEG = 150; // tiempo de referencia por pregunta (2,5 min)
@@ -162,9 +173,10 @@
 
     render(
       '<div class="stack">' +
-      '<div class="hero"><div><h1>' + 'Entrenador PAES-ECEP <small class="muted">· ' + (ES_PAES ? 'PAES Matemática M1 y M2' : 'ECEP Matemática Media') + '</small>' + '</h1>' +
+      '<div class="hero"><div><h1>' + 'Entrenador PAES-ECEP <small class="muted">· ' + (ES_PAES ? 'PAES Matemática M1 y M2' : NOMBRE_ASIG) + '</small>' + '</h1>' +
       '<p class="muted">' + (ES_PAES
         ? 'Prepara la PAES de Competencia Matemática (M1 y M2) con preguntas reales del DEMRE, práctica paso a paso, repaso espaciado y ensayos cronometrados.'
+        : ES_PAR ? 'Prepara la Evaluación de Conocimientos Específicos y Pedagógicos de Educación Parvularia con las pruebas 2017–2024 del CPEIP, repaso espaciado y simulaciones por dominio del temario 2026.'
         : 'Prepara la Evaluación de Conocimientos Específicos y Pedagógicos con práctica paso a paso, repaso espaciado y simulaciones.') + '</p></div></div>' +
 
       '<div class="grid grid-4">' +
@@ -183,19 +195,20 @@
       '<li><span class="p">Práctica intercalada en tus temas más débiles:</span> ' +
       debiles.map(function (x) { return U.esc(SUBEJES[x.s].nombre) + ' (' + (x.d == null ? 'sin datos' : U.pct(x.d)) + ')'; }).join(', ') +
       '. <button class="btn small" data-act="debiles">Practicar 10 preguntas</button></li>' +
-      '<li><span class="p">Agilidad:</span> 60 segundos de cálculo relámpago. <a class="btn small" href="#/juegos/agilidad">Jugar</a></li>' +
+      (ES_PAR ? '<li><span class="p">Simulación:</span> una prueba ECEP con tiempo, para medir tu avance por dominio. <a class="btn small" href="#/simulacion">Simular</a></li>'
+        : '<li><span class="p">Agilidad:</span> 60 segundos de cálculo relámpago. <a class="btn small" href="#/juegos/agilidad">Jugar</a></li>') +
       '</ol></div>' +
 
       '<div class="grid grid-3">' +
-      modo('#/practica?modo=guiada', '🪜', 'Práctica guiada paso a paso', 'Resuelve problemas complejos respondiendo cada paso antes de ver la resolución.') +
-      modo('#/practica?modo=intercalada', '🔀', 'Práctica intercalada', 'Mezcla temas y dominios, con retroalimentación por alternativa.') +
+      (ES_PAR ? '' : modo('#/practica?modo=guiada', '🪜', 'Práctica guiada paso a paso', 'Resuelve problemas complejos respondiendo cada paso antes de ver la resolución.')) +
+      modo('#/practica?modo=intercalada', '🔀', 'Práctica intercalada', ES_PAR ? 'Preguntas reales de las ECEP 2017–2024 mezcladas por núcleo, corregidas con su clave.' : 'Mezcla temas y dominios, con retroalimentación por alternativa.') +
       (ES_PAES ? modo('#/simulacion', '⏱️', 'Ensayo PAES M1 / M2', 'Prueba cronometrada con navegación, marcas, resultados por eje y puntos a reforzar.')
         : modo('#/simulacion', '⏱️', 'Simulación ECEP', 'Prueba cronometrada con navegación, marcas, resultados por dominio y puntos a reforzar. También estilo PAES M1/M2.')) +
       modo('#/progreso', '📊', 'Mi avance', 'Gráficos de tus resultados en el tiempo y los temas más débiles para reforzar.') +
       modo('#/archivos', '📂', 'Mis pruebas y archivos', 'Sube pruebas ECEP de años anteriores, crea su hoja de respuestas o agrega preguntas al banco.') +
-      modo('#/juegos', '🎮', 'Juegos', 'Cálculo relámpago contra el reloj y memoria de fórmulas.') +
+      (ES_PAR ? '' : modo('#/juegos', '🎮', 'Juegos', 'Cálculo relámpago contra el reloj y memoria de fórmulas.')) +
       modo('#/errores', '📓', 'Cuaderno de errores', 'Revisa, clasifica y reintenta lo que fallaste.') +
-      modo('#/curriculo', '🗺️', 'Temario y currículum', ES_PAES ? 'Los ejes de la PAES M1 y M2 vinculados a las Bases Curriculares.' : 'Los 5 dominios de la ECEP vinculados a las Bases Curriculares.') +
+      modo('#/curriculo', '🗺️', 'Temario y currículum', ES_PAES ? 'Los ejes de la PAES M1 y M2 vinculados a las Bases Curriculares.' : ES_PAR ? 'Los 5 dominios del temario ECEP 2026 de Educación Parvularia, por núcleo.' : 'Los 5 dominios de la ECEP vinculados a las Bases Curriculares.') +
       '</div>' +
 
       catalogo(ES_PAES ? 'paes' : 'ecep') +
@@ -210,11 +223,13 @@
       '<li><b>Metacognición:</b> antes de confirmar indicas tu seguridad; la app mide tu calibración (¿aciertas cuando dices estar seguro?).</li>' +
       '<li><b>Aprendizaje basado en errores:</b> los errores van a tu cuaderno, los clasificas y escribes qué harás distinto.</li>' +
       '<li><b>Gestión del tiempo:</b> cronómetro por pregunta (referencia 2:30) y simulaciones con indicador de ritmo.</li>' +
-      (ES_PAES ? '' : '<li><b>Conocimiento pedagógico del contenido:</b> cada ítem disciplinar incluye una nota didáctica, y el dominio 5 trabaja situaciones de aula.</li>') +
+      (ES_PAES || ES_PAR ? '' : '<li><b>Conocimiento pedagógico del contenido:</b> cada ítem disciplinar incluye una nota didáctica, y el dominio 5 trabaja situaciones de aula.</li>') +
       '</ul></details>' +
       '</div>'
     );
     main.onclick = function (ev) {
+      var a = ev.target.closest('[data-asig]');
+      if (a && Perfiles.activo) { Perfiles.editar(Perfiles.activo.id, { asig: a.dataset.asig }); location.hash = '#/inicio'; location.reload(); return; }
       var b = ev.target.closest('[data-act]');
       if (!b) return;
       if (b.dataset.act === 'repaso') iniciarSesion(Store.vencidos(BANCO), 'repaso');
@@ -226,12 +241,18 @@
     var c = window.ENTRENADOR_PRUEBAS && window.ENTRENADOR_PRUEBAS[tipo];
     if (!c) return '';
     return '<div class="card"><h2>Pruebas ' + c.nombre + ' del entrenador</h2>' +
-      '<p class="muted">' + U.esc(c.para) + '. Hoy está disponible Matemática; las demás asignaturas se irán sumando.</p>' +
+      '<p class="muted">' + U.esc(c.para) + '. ' + (tipo === 'ecep' ? 'Hoy están disponibles Matemática de Educación Media y Educación Parvularia' : 'Hoy está disponible Matemática') +
+      '; las demás asignaturas se irán sumando.' + (tipo === 'ecep' && !ES_PAES && Perfiles.listo() ? ' Toca una asignatura disponible para entrenar con ella.' : '') + '</p>' +
       c.grupos.map(function (g) {
         return '<p style="margin:.8rem 0 .3rem"><b>' + U.esc(g.nombre) + '</b></p><div class="chips">' + g.pruebas.map(function (p) {
           var ok = p.estado === 'disponible';
-          return '<span class="badge"' + (ok ? ' style="background:var(--primary);color:var(--primary-ink)"' : '') + '>' +
-            (ok ? '✔ ' : '') + U.esc(p.nombre) + (ok ? '' : ' · pronto') + '</span>';
+          var elegible = ok && p.asig && tipo === 'ecep' && !ES_PAES && Perfiles.listo();
+          var actual = elegible && p.asig === ASIG;
+          var estilo = ok ? ' style="background:var(--primary);color:var(--primary-ink)' + (elegible && !actual ? ';opacity:.75' : '') + '"' : '';
+          var txt = (actual ? '● ' : ok ? '✔ ' : '') + U.esc(p.nombre) + (ok ? '' : ' · pronto') + (actual ? ' · en uso' : '');
+          return elegible && !actual
+            ? '<button type="button" class="badge" data-asig="' + p.asig + '"' + estilo + ' title="Entrenar con ' + U.esc(p.nombre) + '">' + txt + '</button>'
+            : '<span class="badge"' + estilo + '>' + txt + '</span>';
         }).join('') + '</div>';
       }).join('') +
       '<p class="muted" style="margin-top:.8rem">Fuente de las pruebas: ' + U.esc(c.fuente) + '. Herramienta de estudio no oficial.</p></div>';
@@ -244,7 +265,7 @@
   /* ───────────── Configuración de práctica ───────────── */
   rutas.practica = function (params) {
     var cfg = {
-      modo: params.get('modo') || 'intercalada',
+      modo: ES_PAR ? 'intercalada' : params.get('modo') || 'intercalada',
       subs: params.get('sub') ? [params.get('sub')] : [],
       paes: 'todo',
       origen: 'todo',
@@ -257,7 +278,7 @@
         '<div class="card">' +
         '<label class="field"><span>Modo</span><div class="chips">' +
         chip('modo', 'intercalada', '🔀 Intercalada', cfg.modo === 'intercalada') +
-        chip('modo', 'guiada', '🪜 Guiada paso a paso', cfg.modo === 'guiada') +
+        (ES_PAR ? '' : chip('modo', 'guiada', '🪜 Guiada paso a paso', cfg.modo === 'guiada')) +
         '</div></label>' +
         '<p class="muted">' + (cfg.modo === 'guiada'
           ? 'Antes de elegir la alternativa, responderás cada paso del razonamiento y lo compararás con la resolución modelo.'
@@ -266,11 +287,11 @@
         Object.keys(SUBEJES).map(function (s) {
           return chip('sub', s, SUBEJES[s].icono + ' ' + SUBEJES[s].nombre, cfg.subs.indexOf(s) >= 0);
         }).join('') + '</div></label>' +
-        '<label class="field"><span>Enfoque</span><select id="paes">' +
+        (ES_PAR ? '' : '<label class="field"><span>Enfoque</span><select id="paes">' +
         opt('todo', ES_PAES ? 'Todo (M1 y M2)' : 'Todo el temario ECEP (incluye pedagogía)', cfg.paes) +
         opt('M1', 'Contenidos estilo PAES M1 (7° básico a 2° medio)', cfg.paes) +
         opt('M2', 'Contenidos estilo PAES M2 (3° y 4° medio)', cfg.paes) +
-        '</select></label>' +
+        '</select></label>') +
         origenSelect(cfg.origen) +
         '<label class="field"><span>Cantidad de preguntas</span><select id="n">' +
         [5, 10, 15, 20].map(function (n) { return opt(n, n + ' preguntas', cfg.n); }).join('') +
@@ -288,7 +309,7 @@
           dibujar();
         };
       });
-      U.$('#paes').onchange = function (e) { cfg.paes = e.target.value; dibujar(); };
+      if (U.$('#paes')) U.$('#paes').onchange = function (e) { cfg.paes = e.target.value; dibujar(); };
       U.$('#origen').onchange = function (e) { cfg.origen = e.target.value; dibujar(); };
       U.$('#n').onchange = function (e) { cfg.n = Number(e.target.value); };
       U.$('#go').onclick = function () {
@@ -302,9 +323,10 @@
     var nOf = BANCO.filter(function (q) { return q.oficial; }).length;
     var nPr = BANCO.filter(function (q) { return q.propia; }).length;
     var nEc = BANCO.filter(function (q) { return q.ecep; }).length;
+    var nEn = BANCO.filter(function (q) { return !q.oficial && !q.ecep && !q.propia; }).length;
     return '<label class="field"><span>Preguntas</span><select id="origen">' +
       opt('todo', 'Todas', cur) +
-      opt('entrenador', 'Solo del entrenador (con resolución paso a paso)', cur) +
+      (nEn ? opt('entrenador', 'Solo del entrenador (con resolución paso a paso)', cur) : '') +
       (nEc ? opt('ecep', 'Solo preguntas de ECEP anteriores 2017–2024 (' + nEc + ')', cur) : '') +
       (nOf ? opt('oficial', 'Solo preguntas reales PAES del DEMRE (' + nOf + ')', cur) : '') +
       (nPr ? opt('propia', 'Solo mis preguntas y pruebas (' + nPr + ')', cur) : '') +
@@ -614,7 +636,7 @@
     return '<div class="card"><h2>Puntos a reforzar</h2>' +
       '<p class="muted">Temas ordenados del más débil al más fuerte en esta evaluación (rojo: menos de 60 %, ámbar: 60 a 79 %, verde: 80 % o más). El número es el porcentaje de logro.</p>' +
       (debiles.length || medios.length ? '<ul class="refuerzo">' + debiles.concat(medios).map(fila).join('') + '</ul>' : '<p>🎉 Lograste 80 % o más en todos los temas evaluados.</p>') +
-      (subsDebiles.length && !opts.ajeno ? '<div class="row" style="margin-top:.6rem"><button class="btn primary" data-reforzar="' + subsDebiles.join(',') + '" data-modo="guiada">🪜 Reforzar paso a paso (10 preguntas)</button>' +
+      (subsDebiles.length && !opts.ajeno ? '<div class="row" style="margin-top:.6rem">' + (ES_PAR ? '' : '<button class="btn primary" data-reforzar="' + subsDebiles.join(',') + '" data-modo="guiada">🪜 Reforzar paso a paso (10 preguntas)</button>') +
         '<button class="btn" data-reforzar="' + subsDebiles.join(',') + '" data-modo="intercalada">🔀 Práctica intercalada en estos temas</button></div>' : '') +
       (fuertes.length ? '<details class="block"><summary>Fortalezas (' + fuertes.length + ')</summary><ul class="refuerzo">' + fuertes.map(fila).join('') + '</ul></details>' : '') +
       '</div>';
@@ -624,7 +646,7 @@
     U.$$('[data-reforzar]').forEach(function (b) {
       b.onclick = function () {
         var subs = b.dataset.reforzar.split(',');
-        iniciarSesion(seleccionar({ n: 10, subs: subs }), b.dataset.modo || 'guiada');
+        iniciarSesion(seleccionar({ n: 10, subs: subs }), b.dataset.modo || (ES_PAR ? 'intercalada' : 'guiada'));
       };
     });
   }
@@ -642,9 +664,9 @@
         '<div class="stack"><h1>Simulación</h1>' +
         '<div class="card"><p>Responde como en la prueba real: sin retroalimentación hasta el final, con tiempo límite, navegación libre y marcas para revisar.</p>' +
         '<label class="field"><span>Tipo de simulación</span><select id="tipo">' +
-        (ES_PAES ? '' : opt('ECEP', 'ECEP Media Matemática (5 dominios, incluye pedagogía)', cfg.tipo)) +
-        opt('M1', 'PAES M1 (contenidos M1)', cfg.tipo) +
-        opt('M2', 'PAES M2 (contenidos M2)', cfg.tipo) + '</select></label>' +
+        (ES_PAES ? '' : opt('ECEP', ES_PAR ? 'ECEP Educación Parvularia (5 dominios del temario 2026)' : 'ECEP Media Matemática (5 dominios, incluye pedagogía)', cfg.tipo)) +
+        (ES_PAR ? '' : opt('M1', 'PAES M1 (contenidos M1)', cfg.tipo) +
+        opt('M2', 'PAES M2 (contenidos M2)', cfg.tipo)) + '</select></label>' +
         origenSelect(cfg.origen) +
         '<label class="field"><span>Cantidad de preguntas (máx. ' + pool.length + ' disponibles)</span><select id="n">' +
         [10, 15, 20, 30, 45, 60].filter(function (x) { return x <= pool.length; }).concat(pool.length).filter(function (x, i, a) { return a.indexOf(x) === i; })
@@ -669,7 +691,7 @@
   function iniciarSim(pool, n, cfg) {
     // Distribución proporcional por dominio
     var porDom = {};
-    U.barajar(pool).forEach(function (q) { var d = q.sub.charAt(0); (porDom[d] = porDom[d] || []).push(q); });
+    U.barajar(pool).forEach(function (q) { var d = SUBEJES[q.sub] ? SUBEJES[q.sub].dominio : q.sub.charAt(0); (porDom[d] = porDom[d] || []).push(q); });
     var doms = Object.keys(porDom), items = [], k = 0;
     while (items.length < n) {
       var d = doms[k % doms.length];
@@ -1043,19 +1065,22 @@
   /* ───────────── Temario y currículum ───────────── */
   rutas.curriculo = function () {
     render(
-      '<div class="stack"><h1>' + (ES_PAES ? 'Ejes PAES y currículum nacional' : 'Temario ECEP y currículum nacional') + '</h1>' +
-      (ES_PAES ? '<p>Los ejes de Números, Álgebra y funciones, Geometría, y Probabilidad y estadística, organizados por tema y vinculados a los niveles de las Bases Curriculares y a las pruebas PAES M1 y M2.</p>'
+      '<div class="stack"><h1>' + (ES_PAES ? 'Ejes PAES y currículum nacional' : ES_PAR ? 'Temario ECEP Educación Parvularia' : 'Temario ECEP y currículum nacional') + '</h1>' +
+      (ES_PAR ? '<p>Temario oficial de la ECEP 2026 de Educación Parvularia (CPEIP). Los núcleos Identidad y Autonomía y Corporalidad y Movimiento (3.1), y Lenguaje Verbal y Lenguajes Artísticos (4.1), se muestran por separado para practicar y medir cada uno.</p>' +
+        '<div class="callout">Cada pregunta de las ECEP 2017–2024 está asociada a un núcleo o tema del temario 2026. Es una clasificación propia y orientativa. Revisa los Objetivos de Aprendizaje en las <a href="https://parvularia.mineduc.cl/" target="_blank" rel="noopener">Bases Curriculares de la Educación Parvularia 2018</a>.</div>' : '') +
+      (ES_PAR ? '' : ES_PAES ? '<p>Los ejes de Números, Álgebra y funciones, Geometría, y Probabilidad y estadística, organizados por tema y vinculados a los niveles de las Bases Curriculares y a las pruebas PAES M1 y M2.</p>'
         : '<p>Temario oficial de la ECEP 2026 para Educación Media Matemática (CPEIP), vinculado a los niveles de las Bases Curriculares y a las pruebas PAES de Competencia Matemática.</p>') +
-      '<div class="callout"><b>PAES M1</b> evalúa contenidos de 7° básico a 2° medio; <b>PAES M2</b> agrega contenidos de 3° y 4° medio de Formación General. ' +
-      'La vinculación con niveles es orientativa: verifica los Objetivos de Aprendizaje en <a href="https://www.curriculumnacional.cl" target="_blank" rel="noopener">curriculumnacional.cl</a>.</div>' +
+      (ES_PAR ? '' : '<div class="callout"><b>PAES M1</b> evalúa contenidos de 7° básico a 2° medio; <b>PAES M2</b> agrega contenidos de 3° y 4° medio de Formación General. ' +
+      'La vinculación con niveles es orientativa: verifica los Objetivos de Aprendizaje en <a href="https://www.curriculumnacional.cl" target="_blank" rel="noopener">curriculumnacional.cl</a>.</div>') +
       TEMARIO.map(function (d, i) {
         return '<div class="card"><h2>' + d.icono + (ES_PAES ? ' Eje ' : ' Dominio ') + (i + 1) + ': ' + d.nombre + '</h2>' + d.subejes.map(function (s) {
           var n = BANCO.filter(function (q) { return q.sub === s.id; }).length;
           var v = Store.dominioSubeje(s.id, BANCO);
           return '<details class="block"><summary>' + U.esc(s.nombre) + ' <small class="muted">· ' + n + ' ítems · dominio ' + U.pct(v) + '</small></summary>' +
             '<p><b>' + (ES_PAES ? 'Lo que deberías dominar:' : 'Indicadores del temario:') + '</b></p><ul>' + s.indicadores.map(function (x) { return '<li>' + U.esc(x) + '</li>'; }).join('') + '</ul>' +
-            '<p><b>Currículum:</b> ' + U.esc(s.curriculo.niveles) + '<br><b>Eje:</b> ' + U.esc(s.curriculo.eje) + '<br><b>PAES:</b> ' + U.esc(s.curriculo.paes) + '</p>' +
-            '<div class="row"><a class="btn small primary" href="#/practica?modo=guiada&sub=' + s.id + '">Práctica guiada</a>' +
+            '<p><b>' + (ES_PAR ? 'Niveles' : 'Currículum') + ':</b> ' + U.esc(s.curriculo.niveles) + '<br><b>' + (ES_PAR ? 'Temario' : 'Eje') + ':</b> ' + U.esc(s.curriculo.eje) +
+            (s.curriculo.paes ? '<br><b>PAES:</b> ' + U.esc(s.curriculo.paes) : '') + (s.curriculo.ref ? '<br><b>Contenidos frecuentes:</b> ' + U.esc(s.curriculo.ref) : '') + '</p>' +
+            '<div class="row">' + (ES_PAR ? '' : '<a class="btn small primary" href="#/practica?modo=guiada&sub=' + s.id + '">Práctica guiada</a>') +
             '<a class="btn small" href="#/practica?modo=intercalada&sub=' + s.id + '">Práctica</a></div></details>';
         }).join('') + '</div>';
       }).join('') + '</div>'
@@ -1097,7 +1122,7 @@
     rutas: rutas, main: main, calibracion: calibracion, tablaCalibracion: tablaCalibracion, mensajeMeta: mensajeMeta,
     TIPOS_ERROR: TIPOS_ERROR, CONF: CONF, LETRAS: LETRAS,
     puntosReforzar: puntosReforzar, activarReforzar: activarReforzar, graficoSims: graficoSims, fechaCorta: fechaCorta,
-    SUBEJES: SUBEJES, TEMARIO: TEMARIO, ES_PAES: ES_PAES, NOMBRE_APP: NOMBRE_APP, catalogo: catalogo
+    SUBEJES: SUBEJES, TEMARIO: TEMARIO, ES_PAES: ES_PAES, ES_PAR: ES_PAR, ASIG: ASIG, NOMBRE_ASIG: NOMBRE_ASIG, NOMBRE_APP: NOMBRE_APP, catalogo: catalogo
   };
   // Los módulos cargados después (pruebas oficiales, archivos) registran sus rutas antes de enrutar.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enrutar); else setTimeout(enrutar, 0);

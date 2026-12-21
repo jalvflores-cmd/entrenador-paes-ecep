@@ -2,6 +2,7 @@
  * Convierte las preguntas de pruebas reales en ítems del banco del entrenador:
  *  - Pruebas oficiales PAES M1/M2 del DEMRE (js/data/demre-oficiales.js).
  *  - Pruebas ECEP anteriores de Matemática Media 2017–2024 (js/data/ecep-anteriores.js), instrumentos del CPEIP.
+ *  - Pruebas ECEP anteriores de Educación Parvularia 2017–2024 (js/data/ecep-parvularia.js), instrumentos del CPEIP.
  *  - Pruebas propias con clave (p. ej. ECEP de años anteriores) creadas en «Mis pruebas».
  * Así se usan en la práctica (guiada, intercalada, repaso espaciado), la simulación y el progreso por subeje,
  * sin una sección aparte. El enunciado no se copia: el ítem remite al cuadernillo oficial (PDF) y
@@ -38,6 +39,8 @@
   function aItem(p, it, origen) {
     var sub = it.s || subeje(it.e, it.t);
     var ecep = origen === 'ECEP';
+    var par = p.asig === 'par';
+    var subInfo = (window.ECEP_SUBEJES || {})[sub];
     if (!sub || !it.k) return null; // sin eje del temario o pregunta eliminada
     var n = it.o || 4;
     var nombre = origen === 'DEMRE' ? 'PAES ' + p.prueba + ' · ' + p.nombre + ' · forma ' + p.forma : p.nombre;
@@ -50,7 +53,7 @@
       : (p.archivo ? '<button class="btn small" data-archivo="' + esc(p.archivo) + '">📄 Abrir cuadernillo</button>' : '');
     return {
       id: 'OF:' + p.id + ':' + it.n,
-      sub: sub, dif: 2, paes: origen === 'DEMRE' ? p.prueba : null,
+      sub: sub, dif: 2, asig: par ? 'par' : 'mat', paes: origen === 'DEMRE' ? p.prueba : null,
       oficial: origen === 'DEMRE', ecep: ecep, propia: origen === 'propia', fijo: true, fuente: fuente,
       enun: '<div class="of-ref"><div><span class="of-n">' + it.n + '</span></div><div><b>Responde la pregunta ' + it.n + ' del cuadernillo</b><br>' +
         '<span class="muted">' + esc(nombre) + '</span><br><span class="muted">Tema: ' + esc(it.t) + (it.f ? ' · 📊 incluye figura, tabla o gráfico' : '') + '</span>' +
@@ -64,9 +67,14 @@
         };
       }),
       pasos: [],
-      pista: 'En el cuadernillo, subraya qué te piden y anota los datos antes de mirar las alternativas. Luego descarta las que no cumplan alguna condición.',
-      ped: 'Pregunta real de ' + (origen === 'DEMRE' ? 'la PAES ' + p.prueba : esc(p.nombre)) + ' (' + (NOMBRE_EJE[it.e] || it.e) + '). ' +
-        'Para el aula: identifica qué habilidad evalúa (resolver problemas, modelar, representar o argumentar) y qué error típico representa cada distractor.'
+      pista: par
+        ? 'En el cuadernillo, identifica el nivel (Sala Cuna, Medio o Transición), el núcleo y el objetivo de aprendizaje o concepto que se pregunta. Descarta las alternativas que no corresponden a ese nivel o que no se relacionan directamente con el objetivo.'
+        : 'En el cuadernillo, subraya qué te piden y anota los datos antes de mirar las alternativas. Luego descarta las que no cumplan alguna condición.',
+      ped: par
+        ? 'Pregunta real de ' + esc(p.nombre) + ' (' + esc(subInfo ? subInfo.nombre : sub) + '). ' +
+          'Para el aula: relaciona la situación con las Bases Curriculares 2018 (núcleo, OA y principio pedagógico) y piensa qué práctica de la educadora representa cada distractor.'
+        : 'Pregunta real de ' + (origen === 'DEMRE' ? 'la PAES ' + p.prueba : esc(p.nombre)) + ' (' + (NOMBRE_EJE[it.e] || it.e) + '). ' +
+          'Para el aula: identifica qué habilidad evalúa (resolver problemas, modelar, representar o argumentar) y qué error típico representa cada distractor.'
     };
   }
 
@@ -74,7 +82,7 @@
   (window.DEMRE_PRUEBAS || []).forEach(function (p) {
     p.items.forEach(function (it) { var q = aItem(p, it, 'DEMRE'); if (q) nuevos.push(q); });
   });
-  (window.ECEP_ANTERIORES || []).forEach(function (p) {
+  (window.ECEP_ANTERIORES || []).concat(window.ECEP_PARVULARIA || []).forEach(function (p) {
     p.items.forEach(function (it) { var q = aItem(p, it, 'ECEP'); if (q) nuevos.push(q); });
   });
   (window.Propias ? Propias.pruebas() : []).forEach(function (p) {

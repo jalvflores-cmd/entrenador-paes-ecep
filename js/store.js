@@ -50,6 +50,8 @@
     get lista() { return perfiles.lista; },
     get activo() { return perfilActivo(); },
     get modo() { var p = perfilActivo(); return p ? p.tipo : 'ecep'; },
+    /* Asignatura ECEP del perfil de profesor/a: 'mat' (Educación Media Matemática) o 'par' (Educación Parvularia). */
+    get asig() { var p = perfilActivo(); return p && p.tipo === 'ecep' && p.asig === 'par' ? 'par' : 'mat'; },
     listo: function () { var p = perfilActivo(); return !!p && desbloqueado(p); },
     crear: function (nombre, tipo, pin) {
       var id = 'p' + Date.now().toString(36);
@@ -79,6 +81,7 @@
       if (!p) return;
       if (cambios.nombre) p.nombre = cambios.nombre;
       if (cambios.tipo) { p.tipo = cambios.tipo === 'paes' ? 'paes' : 'ecep'; if (p.nube) p.tipoElegido = true; }
+      if (cambios.asig) p.asig = cambios.asig === 'par' ? 'par' : 'mat';
       if ('pin' in cambios) p.pin = cambios.pin ? hashPin(cambios.pin) : null;
       escribirJSON(KEY_PERFILES, perfiles);
     },
