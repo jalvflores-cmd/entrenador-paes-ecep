@@ -7,16 +7,16 @@
 (function () {
   var A = window.App, U = window.U, P = window.Perfiles;
   var TIPOS = {
-    paes: { icono: '🎓', titulo: 'Estudiante de enseñanza media', sub: 'Entrenador PAES · Matemática M1 y M2', desc: 'Preguntas reales PAES del DEMRE y del entrenador, ensayos cronometrados y temas por eje.' },
-    ecep: { icono: '🧑‍🏫', titulo: 'Profesor o profesora', sub: 'Entrenador ECEP · Matemática Media', desc: 'Temario ECEP completo, incluido el dominio pedagógico, pruebas ECEP 2017–2024 y PAES como banco.' }
+    paes: { icono: '🎓', titulo: 'Estudiante de enseñanza media', sub: 'Entrenador PAES-ECEP · PAES Matemática M1 y M2', desc: 'Preguntas reales PAES del DEMRE y del entrenador, ensayos cronometrados y temas por eje.' },
+    ecep: { icono: '🧑‍🏫', titulo: 'Profesor o profesora', sub: 'Entrenador PAES-ECEP · ECEP Matemática Media', desc: 'Temario ECEP completo, incluido el dominio pedagógico, pruebas ECEP 2017–2024 y PAES como banco.' }
   };
 
   /* Encabezado: nombre del entrenador, perfil activo y nombres de las secciones según el modo. */
   function encabezado() {
     var p = P.activo, paes = P.modo === 'paes';
     var brand = U.$('.brand');
-    if (brand) brand.innerHTML = '📐 <span>Entrenador</span><b class="full">&nbsp;' + (p ? (paes ? 'PAES' : 'ECEP') : 'Matemática') + '</b>';
-    document.title = p ? (paes ? 'Entrenador PAES Matemática' : 'Entrenador ECEP Matemática') : 'Entrenador Matemática';
+    if (brand) brand.innerHTML = '📐 <span>Entrenador</span><b class="full">&nbsp;' + 'PAES-ECEP' + '</b>';
+    document.title = p ? (paes ? 'Entrenador PAES-ECEP · PAES' : 'Entrenador PAES-ECEP · ECEP') : 'Entrenador PAES-ECEP';
     var sim = U.$('.nav a[data-r="simulacion"]'); if (sim) sim.textContent = paes ? 'Ensayo' : 'Simulación';
     var prog = U.$('.nav a[data-r="progreso"]'); if (prog) prog.textContent = 'Mi avance';
     var tem = U.$('.nav a[data-r="curriculo"]'); if (tem) tem.textContent = paes ? 'Ejes' : 'Temario';
@@ -81,12 +81,13 @@
 
     if (vista === 'nuevo') {
       var est = { tipo: params.get('tipo') || null };
-      A.render('<div class="stack"><h1>' + (P.lista.length ? 'Nuevo perfil' : 'Bienvenido al Entrenador de Matemática') + '</h1>' +
+      A.render('<div class="stack"><h1>' + (P.lista.length ? 'Nuevo perfil' : 'Bienvenido al Entrenador PAES-ECEP') + '</h1>' +
         (P.lista.length ? '' : '<p class="muted">Crea tu perfil para comenzar. Cada perfil guarda su propio avance, sus gráficos y sus temas a reforzar.</p>') +
         '<div class="card">' + formulario(est) +
         '<div class="row"><button class="btn primary" id="pf-crear">Crear perfil y comenzar</button>' +
         (P.lista.length ? '<a class="btn" href="#/perfiles">Cancelar</a>' : '') + '</div></div>' +
-        '<p class="muted">El avance se guarda solo en este navegador. Para continuar en otro equipo, exporta tu avance desde «Mi avance» e impórtalo allá.</p></div>');
+        '<p class="muted">El avance se guarda solo en este navegador. Para continuar en otro equipo, exporta tu avance desde «Mi avance» e impórtalo allá.</p>' +
+        (P.lista.length ? '' : '<details class="block"><summary>¿Qué pruebas tiene el Entrenador PAES-ECEP?</summary>' + A.catalogo('paes') + A.catalogo('ecep') + '</details>') + '</div>');
       activarFormulario(est);
       U.$('#pf-crear').onclick = function () {
         var d = leerFormulario(est);

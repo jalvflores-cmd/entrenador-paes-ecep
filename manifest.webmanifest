@@ -1,7 +1,7 @@
 {
-  "name": "Entrenador Matemática · PAES y ECEP",
-  "short_name": "Entrenador",
-  "description": "Entrenador de Matemática: PAES M1 y M2 para estudiantes de media y ECEP Matemática Media para profesores.",
+  "name": "Entrenador PAES-ECEP",
+  "short_name": "PAES-ECEP",
+  "description": "Entrenador PAES-ECEP: PAES para estudiantes de media y ECEP para profesores. Hoy disponible Matemática (PAES M1 y M2, ECEP Educación Media).",
   "lang": "es-CL",
   "start_url": "./index.html#/inicio",
   "scope": "./",

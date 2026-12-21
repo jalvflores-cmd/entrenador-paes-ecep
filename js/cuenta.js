@@ -94,8 +94,8 @@
     A.render('<div class="stack"><h1>Crear cuenta</h1><div class="card" style="max-width:720px">' +
       '<label class="field"><span>Nombre y apellido</span><input id="c-nombre" maxlength="80" autocomplete="name" placeholder="Así te verá tu profesor"></label>' +
       '<label class="field"><span>Soy…</span></label><div class="tipo-opc">' +
-      '<button type="button" class="card" data-rol="estudiante"><div class="emoji">🎓</div><h3>Estudiante de enseñanza media</h3><p class="muted">Entrenador PAES M1 y M2. Puedes unirte al curso de tu profesor con un código.</p></button>' +
-      '<button type="button" class="card" data-rol="profesor"><div class="emoji">🧑‍🏫</div><h3>Profesor o profesora</h3><p class="muted">Entrenador ECEP, y panel docente para crear cursos y ver el avance de tus estudiantes.</p></button></div>' +
+      '<button type="button" class="card" data-rol="estudiante"><div class="emoji">🎓</div><h3>Estudiante de enseñanza media</h3><p class="muted">PAES (hoy Matemática M1 y M2). Puedes unirte al curso de tu profesor con un código.</p></button>' +
+      '<button type="button" class="card" data-rol="profesor"><div class="emoji">🧑‍🏫</div><h3>Profesor o profesora</h3><p class="muted">ECEP (hoy Matemática Media), y panel docente para crear cursos y ver el avance de tus estudiantes.</p></button></div>' +
       '<label class="field" style="margin-top:1rem"><span>Correo</span><input id="c-correo" type="email" autocomplete="email" inputmode="email"></label>' +
       '<label class="field"><span>Contraseña (mínimo 8 caracteres)</span><input id="c-clave" type="password" autocomplete="new-password" minlength="8"></label>' +
       '<div id="c-msg"></div>' +

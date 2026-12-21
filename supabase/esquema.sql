@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
--- Entrenador PAES y ECEP · base de datos en Supabase
+-- Entrenador PAES-ECEP · base de datos en Supabase
 -- Pegar completo en Supabase → SQL Editor → New query → Run.
 -- Se puede volver a ejecutar sin perder datos (crea solo lo que falta y
 -- reemplaza funciones y permisos).
