@@ -6,7 +6,7 @@ Entrenador web con dos rutas: **PAES** para estudiantes de enseñanza media y **
 
 Cada perfil elige su asignatura tocándola en el catálogo del inicio (se guarda en el perfil, `Perfiles.asig`): el estudiante entre las PAES y el profesor/a entre las ECEP disponibles. Cada asignatura tiene su propio temario, banco, ensayo o simulación y avance. En Ciencias se puede practicar solo el módulo común o solo el electivo (o técnico profesional).
 
-**Abrir la plataforma:** https://jalvflores-cmd.github.io/entrenador-paes-ecep/
+**Abrir la plataforma:** https://entrenador.notalia.cl/ (antes https://jalvflores-cmd.github.io/entrenador-paes-ecep/, que GitHub redirige solo)
 
 Funciona en el computador y en el teléfono. Desde el navegador del teléfono se puede instalar con «Agregar a pantalla de inicio». Cada persona puede crear una cuenta (estudiante o profesor) para guardar su avance en la nube y verlo desde cualquier equipo; los profesores crean cursos y siguen el avance y los puntos débiles de sus estudiantes en el panel docente. También se puede usar un perfil sin cuenta, que guarda el avance solo en ese navegador. La configuración de la nube está en `js/config-nube.js` y `supabase/esquema.sql`.
 
