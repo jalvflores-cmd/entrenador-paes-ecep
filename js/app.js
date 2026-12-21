@@ -1,5 +1,6 @@
 /*
- * Entrenador ECEP Matemática — aplicación principal (SPA sin dependencias).
+ * Entrenador PAES-ECEP — aplicación principal (SPA sin dependencias).
+ * Hoy con Matemática; las demás asignaturas PAES y ECEP se declaran en js/data/pruebas.js.
  * Rutas: #/inicio · #/practica · #/sesion · #/simulacion · #/juegos · #/errores · #/progreso · #/curriculo
  */
 (function () {
@@ -11,7 +12,7 @@
    */
   var MODO = window.Perfiles ? Perfiles.modo : 'ecep';
   var ES_PAES = MODO === 'paes';
-  var NOMBRE_APP = ES_PAES ? 'Entrenador PAES' : 'Entrenador ECEP';
+  var NOMBRE_APP = 'Entrenador PAES-ECEP';
   var BANCO = window.ECEP_BANCO.filter(function (q) {
     return !ES_PAES || (q.sub.charAt(0) !== 'P' && (q.paes || q.propia));
   });
@@ -161,7 +162,7 @@
 
     render(
       '<div class="stack">' +
-      '<div class="hero"><div><h1>' + (ES_PAES ? 'Entrenador PAES · Matemática M1 y M2' : 'Entrenador ECEP · Matemática Media') + '</h1>' +
+      '<div class="hero"><div><h1>' + 'Entrenador PAES-ECEP <small class="muted">· ' + (ES_PAES ? 'PAES Matemática M1 y M2' : 'ECEP Matemática Media') + '</small>' + '</h1>' +
       '<p class="muted">' + (ES_PAES
         ? 'Prepara la PAES de Competencia Matemática (M1 y M2) con preguntas reales del DEMRE, práctica paso a paso, repaso espaciado y ensayos cronometrados.'
         : 'Prepara la Evaluación de Conocimientos Específicos y Pedagógicos con práctica paso a paso, repaso espaciado y simulaciones.') + '</p></div></div>' +
@@ -197,6 +198,8 @@
       modo('#/curriculo', '🗺️', 'Temario y currículum', ES_PAES ? 'Los ejes de la PAES M1 y M2 vinculados a las Bases Curriculares.' : 'Los 5 dominios de la ECEP vinculados a las Bases Curriculares.') +
       '</div>' +
 
+      catalogo(ES_PAES ? 'paes' : 'ecep') +
+
       '<details class="block"><summary>¿Cómo está diseñado este entrenador?</summary>' +
       '<ul class="principles">' +
       '<li><b>Razonamiento paso a paso:</b> cada ítem trae una resolución en pasos; en modo guiado debes responder cada paso antes de verlo.</li>' +
@@ -218,6 +221,21 @@
       if (b.dataset.act === 'debiles') iniciarSesion(seleccionar({ n: 10, subs: debiles.map(function (x) { return x.s; }) }), 'intercalada');
     };
   };
+  /* Asignaturas del Entrenador PAES-ECEP (js/data/pruebas.js): disponibles y en preparación. */
+  function catalogo(tipo) {
+    var c = window.ENTRENADOR_PRUEBAS && window.ENTRENADOR_PRUEBAS[tipo];
+    if (!c) return '';
+    return '<div class="card"><h2>Pruebas ' + c.nombre + ' del entrenador</h2>' +
+      '<p class="muted">' + U.esc(c.para) + '. Hoy está disponible Matemática; las demás asignaturas se irán sumando.</p>' +
+      c.grupos.map(function (g) {
+        return '<p style="margin:.8rem 0 .3rem"><b>' + U.esc(g.nombre) + '</b></p><div class="chips">' + g.pruebas.map(function (p) {
+          var ok = p.estado === 'disponible';
+          return '<span class="badge"' + (ok ? ' style="background:var(--primary);color:var(--primary-ink)"' : '') + '>' +
+            (ok ? '✔ ' : '') + U.esc(p.nombre) + (ok ? '' : ' · pronto') + '</span>';
+        }).join('') + '</div>';
+      }).join('') +
+      '<p class="muted" style="margin-top:.8rem">Fuente de las pruebas: ' + U.esc(c.fuente) + '. Herramienta de estudio no oficial.</p></div>';
+  }
   function kpi(v, l) { return '<div class="card tight kpi"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>'; }
   function modo(href, emoji, t, d) {
     return '<a class="card link" href="' + href + '"><div class="emoji">' + emoji + '</div><h3>' + t + '</h3><p class="muted">' + d + '</p></a>';
@@ -1079,7 +1097,7 @@
     rutas: rutas, main: main, calibracion: calibracion, tablaCalibracion: tablaCalibracion, mensajeMeta: mensajeMeta,
     TIPOS_ERROR: TIPOS_ERROR, CONF: CONF, LETRAS: LETRAS,
     puntosReforzar: puntosReforzar, activarReforzar: activarReforzar, graficoSims: graficoSims, fechaCorta: fechaCorta,
-    SUBEJES: SUBEJES, TEMARIO: TEMARIO, ES_PAES: ES_PAES
+    SUBEJES: SUBEJES, TEMARIO: TEMARIO, ES_PAES: ES_PAES, NOMBRE_APP: NOMBRE_APP, catalogo: catalogo
   };
   // Los módulos cargados después (pruebas oficiales, archivos) registran sus rutas antes de enrutar.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enrutar); else setTimeout(enrutar, 0);
