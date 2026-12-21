@@ -172,3 +172,10 @@ drop policy if exists "inscripciones: salir o quitar de mi curso" on public.insc
 create policy "inscripciones: salir o quitar de mi curso" on public.inscripciones for delete to authenticated
   using (estudiante = auth.uid() or public.dueno_de(curso));
 -- No hay política de insert: la única forma de inscribirse es unirse_curso(código).
+
+-- Latido: lo llama el workflow .github/workflows/latido-supabase.yml cada 3 días para que
+-- Supabase (plan gratuito) no pause el proyecto por inactividad. No lee ni escribe datos.
+create or replace function public.latido() returns text
+  language sql stable as $$ select 'ok'::text $$;
+revoke all on function public.latido() from public;
+grant execute on function public.latido() to anon, authenticated;
