@@ -148,6 +148,61 @@ console.log(`Pruebas ECEP Educación Parvularia: ${ctxP.window.ECEP_PARVULARIA.l
 if (erroresP.length) { console.error(erroresP.join('\n')); process.exit(1); }
 console.log('✔ ECEP Educación Parvularia válida');
 
+// ECEP de otras disciplinas: temarios 2026, pruebas 2017–2024, catálogo y paso al banco
+const ctxO = { window: {}, console };
+vm.createContext(ctxO);
+['data/pruebas.js', 'data/temario.js', 'data/ecep-disciplinas.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), ctxO, { filename: f }));
+const erroresO = [];
+const PREFO = { ebg: 'EBG', ebl: 'EBL', ebm: 'EBM', eml: 'EML', emh: 'EMH', emi: 'EMI' };
+const storeTxt = fs.readFileSync(path.join(raiz, 'store.js'), 'utf8');
+const subsO = {};
+Object.entries(PREFO).forEach(([a, P]) => {
+  const info = ctxO.window.ENTRENADOR_ASIGNATURAS[a];
+  if (!info || info.modo !== 'ecep') { erroresO.push(`${a}: no está declarada en ENTRENADOR_ASIGNATURAS`); return; }
+  if (!new RegExp(`ecep: \\[[^\\]]*'${a}'`).test(storeTxt)) erroresO.push(`${a}: falta en ASIGS de store.js`);
+  const enCat = ctxO.window.ENTRENADOR_PRUEBAS.ecep.grupos.some((g) => g.pruebas.some((x) => x.asig === a && x.estado === 'disponible'));
+  if (!enCat) erroresO.push(`${a}: no está disponible en el catálogo ECEP`);
+  const T = ctxO.window[info.temario];
+  if (!T || !T.length) { erroresO.push(`${a}: falta el temario ${info.temario}`); return; }
+  subsO[a] = new Set();
+  T.forEach((d) => d.subejes.forEach((s) => {
+    if (!s.id.startsWith(P + '-')) erroresO.push(`subeje ${s.id}: debe empezar con ${P}-`);
+    if (!s.indicadores.length) erroresO.push(`subeje ${s.id}: sin indicadores`);
+    if (!ctxO.window.ECEP_SUBEJES[s.id] || ctxO.window.ECEP_SUBEJES[s.id].asig !== a) erroresO.push(`subeje ${s.id}: no quedó en ECEP_SUBEJES con asig ${a}`);
+    subsO[a].add(s.id);
+  }));
+});
+const usoO = {};
+let nO = 0;
+const idsO = new Set();
+ctxO.window.ECEP_DISCIPLINAS.forEach((p) => {
+  if (idsO.has(p.id)) erroresO.push(`${p.id}: id repetido`);
+  idsO.add(p.id);
+  if (!subsO[p.asig]) { erroresO.push(`${p.id}: asignatura ${p.asig} desconocida`); return; }
+  if (!/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(p.web)) erroresO.push(`${p.id}: falta el enlace al cuadernillo`);
+  if (p.prueba !== 'ECEP' || !p.forma || !p.minutos) erroresO.push(`${p.id}: falta prueba, forma o minutos`);
+  p.items.forEach((it, i) => {
+    nO++;
+    if (it.n !== i + 1) erroresO.push(`${p.id} #${it.n}: numeración no correlativa`);
+    if (!'ABCD'.includes(it.k) || it.k.length !== 1) erroresO.push(`${p.id} #${it.n}: clave ${it.k} inválida`);
+    if (!subsO[p.asig].has(it.s)) erroresO.push(`${p.id} #${it.n}: subeje ${it.s}`);
+    if (!it.t) erroresO.push(`${p.id} #${it.n}: sin tema`);
+    usoO[p.asig] = (usoO[p.asig] || 0) + 1;
+  });
+});
+const ctxOB = { window: Object.assign({}, ctxO.window, { ECEP_BANCO: [], ECEP_ANTERIORES: [] }), location: { hostname: 'localhost' }, document: { addEventListener() {} }, console };
+vm.createContext(ctxOB);
+vm.runInContext(fs.readFileSync(path.join(raiz, 'banco-oficial.js'), 'utf8'), ctxOB, { filename: 'banco-oficial.js' });
+const bancoO = ctxOB.window.ECEP_BANCO.filter((q) => PREFO[q.asig]);
+if (bancoO.length !== nO) erroresO.push(`al banco pasaron ${bancoO.length} de ${nO} preguntas`);
+bancoO.forEach((q) => {
+  if (q.alts.filter((x) => x.ok).length !== 1 || !q.sub.startsWith(PREFO[q.asig] + '-')) erroresO.push(`${q.id}: ítem del banco inválido`);
+  if (!/drive\.google\.com/.test(q.enun)) erroresO.push(`${q.id}: sin enlace al cuadernillo`);
+});
+console.log(`Pruebas ECEP de otras disciplinas: ${ctxO.window.ECEP_DISCIPLINAS.length} (${nO} preguntas)`, JSON.stringify(usoO));
+if (erroresO.length) { console.error(erroresO.slice(0, 40).join('\n')); process.exit(1); }
+console.log('✔ ECEP de otras disciplinas válida');
+
 // PAES Competencia Lectora, Historia y Ciencias (DEMRE): enlaces oficiales, claves, subejes del temario y paso al banco
 const ctxA = { window: {}, console };
 vm.createContext(ctxA);

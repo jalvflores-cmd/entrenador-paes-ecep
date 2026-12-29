@@ -1,7 +1,7 @@
 {
   "name": "Entrenador PAES-ECEP",
   "short_name": "PAES-ECEP",
-  "description": "Entrenador PAES-ECEP: PAES para estudiantes de media y ECEP para profesores. PAES completa con pruebas oficiales DEMRE y ECEP de Matemática Media y Educación Parvularia.",
+  "description": "Entrenador PAES-ECEP: PAES para estudiantes de media y ECEP para profesores. PAES completa con pruebas oficiales DEMRE y ECEP de 8 disciplinas de Básica, Media y Parvularia.",
   "lang": "es-CL",
   "start_url": "./index.html#/inicio",
   "scope": "./",

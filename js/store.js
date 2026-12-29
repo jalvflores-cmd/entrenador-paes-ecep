@@ -40,7 +40,7 @@
   function perfilActivo() {
     return perfiles.lista.find(function (p) { return p.id === perfiles.activo; }) || null;
   }
-  var ASIGS = { ecep: ['mat', 'par'], paes: ['mat', 'cl', 'his', 'bio', 'fis', 'qui', 'tp'] };
+  var ASIGS = { ecep: ['mat', 'par', 'ebg', 'ebl', 'ebm', 'eml', 'emh', 'emi'], paes: ['mat', 'cl', 'his', 'bio', 'fis', 'qui', 'tp'] };
   function asigValida(tipo, asig) { return (ASIGS[tipo] || ASIGS.ecep).indexOf(asig) >= 0 ? asig : 'mat'; }
   function clavePerfil(id) { return id === 'p0' ? KEY_ANTIGUA : 'entrenador-progreso-' + id; }
   function desbloqueado(p) {
