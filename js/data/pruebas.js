@@ -2,7 +2,8 @@
  * Catálogo del Entrenador PAES-ECEP: todas las pruebas que el entrenador puede llegar a cubrir.
  *
  * Hoy están disponibles todas las pruebas PAES (Competencia Lectora, M1, M2, Historia y Ciencias Sociales y las cuatro
- * de Ciencias) y, en la ECEP, Educación Media Matemática y Educación Parvularia.
+ * de Ciencias) y, en la ECEP, todas las disciplinas de Educación Parvularia, Básica, Media, Especial y Lenguas indígenas que tienen
+ * temario 2026 y pruebas anteriores publicadas (faltan EMTP y EPJA).
  * Las pruebas con `asig` se eligen tocándolas en el catálogo del inicio (Perfiles.asig): el estudiante entre las PAES
  * y el profesor/a entre las ECEP disponibles. Cada asignatura tiene su temario, su banco y su avance.
  * Para sumar una asignatura nueva:
@@ -43,26 +44,53 @@ window.ENTRENADOR_PRUEBAS = {
         { id: 'ecep-em-mat', nombre: 'Matemática', estado: 'disponible', asig: 'mat' },
         { id: 'ecep-em-len', nombre: 'Lengua y Literatura', estado: 'disponible', asig: 'eml' },
         { id: 'ecep-em-his', nombre: 'Historia, Geografía y Ciencias Sociales', estado: 'disponible', asig: 'emh' },
-        { id: 'ecep-em-bio', nombre: 'Biología', estado: 'pronto' },
-        { id: 'ecep-em-fis', nombre: 'Física', estado: 'pronto' },
-        { id: 'ecep-em-qui', nombre: 'Química', estado: 'pronto' },
-        { id: 'ecep-em-cc', nombre: 'Ciencias para la Ciudadanía', estado: 'pronto' },
-        { id: 'ecep-em-eci', nombre: 'Educación Ciudadana', estado: 'pronto' },
+        { id: 'ecep-em-bio', nombre: 'Biología', estado: 'disponible', asig: 'emb' },
+        { id: 'ecep-em-fis', nombre: 'Física', estado: 'disponible', asig: 'emf' },
+        { id: 'ecep-em-qui', nombre: 'Química', estado: 'disponible', asig: 'emq' },
+        { id: 'ecep-em-cc', nombre: 'Ciencias para la Ciudadanía', estado: 'disponible', asig: 'emc' },
+        { id: 'ecep-em-eci', nombre: 'Educación Ciudadana', estado: 'disponible', asig: 'emd' },
+        { id: 'ecep-em-fil', nombre: 'Filosofía', estado: 'disponible', asig: 'emo' },
         { id: 'ecep-em-ing', nombre: 'Inglés', estado: 'disponible', asig: 'emi' },
-        { id: 'ecep-em-edf', nombre: 'Educación Física', estado: 'pronto' }
+        { id: 'ecep-em-fra', nombre: 'Francés', estado: 'disponible', asig: 'emx' },
+        { id: 'ecep-em-edf', nombre: 'Educación Física y Salud', estado: 'disponible', asig: 'emp' },
+        { id: 'ecep-em-art', nombre: 'Artes Visuales', estado: 'disponible', asig: 'ema' },
+        { id: 'ecep-em-mus', nombre: 'Música', estado: 'disponible', asig: 'emu' },
+        { id: 'ecep-em-tec', nombre: 'Tecnología', estado: 'disponible', asig: 'emt' },
+        { id: 'ecep-em-rel', nombre: 'Religión Católica', estado: 'disponible', asig: 'emr' },
+        { id: 'ecep-em-rev', nombre: 'Religión Evangélica', estado: 'disponible', asig: 'eme' }
       ] },
       { nombre: 'Educación Básica', pruebas: [
         { id: 'ecep-eb-gen', nombre: 'Generalista', estado: 'disponible', asig: 'ebg' },
         { id: 'ecep-eb-len', nombre: 'Lenguaje y Comunicación', estado: 'disponible', asig: 'ebl' },
         { id: 'ecep-eb-mat', nombre: 'Matemática', estado: 'disponible', asig: 'ebm' },
-        { id: 'ecep-eb-edf', nombre: 'Educación Física', estado: 'pronto' }
+        { id: 'ecep-eb-cn', nombre: 'Ciencias Naturales', estado: 'disponible', asig: 'ebc' },
+        { id: 'ecep-eb-his', nombre: 'Historia, Geografía y Ciencias Sociales', estado: 'disponible', asig: 'ebh' },
+        { id: 'ecep-eb-ing', nombre: 'Inglés', estado: 'disponible', asig: 'ebi' },
+        { id: 'ecep-eb-fra', nombre: 'Francés', estado: 'disponible', asig: 'ebx' },
+        { id: 'ecep-eb-edf', nombre: 'Educación Física y Salud', estado: 'disponible', asig: 'ebf' },
+        { id: 'ecep-eb-art', nombre: 'Artes Visuales', estado: 'disponible', asig: 'eba' },
+        { id: 'ecep-eb-mus', nombre: 'Música', estado: 'disponible', asig: 'ebu' },
+        { id: 'ecep-eb-tec', nombre: 'Tecnología', estado: 'disponible', asig: 'ebt' },
+        { id: 'ecep-eb-rel', nombre: 'Religión Católica', estado: 'disponible', asig: 'ebr' },
+        { id: 'ecep-eb-rev', nombre: 'Religión Evangélica', estado: 'disponible', asig: 'ebe' }
+      ] },
+      { nombre: 'Lenguas indígenas (Educación Básica)', pruebas: [
+        { id: 'ecep-li-map', nombre: 'Lengua Mapuzugun', estado: 'disponible', asig: 'eim' },
+        { id: 'ecep-li-aym', nombre: 'Lengua Aymara', estado: 'disponible', asig: 'eia' }
       ] },
       { nombre: 'Educación Parvularia y Educación Especial', pruebas: [
         { id: 'ecep-par', nombre: 'Educación Parvularia', estado: 'disponible', asig: 'par' },
-        { id: 'ecep-esp', nombre: 'Educación Especial (todas las menciones)', estado: 'pronto' }
+        { id: 'ecep-ee-dea', nombre: 'Especial · Dificultades Específicas del Aprendizaje', estado: 'disponible', asig: 'eed' },
+        { id: 'ecep-ee-di', nombre: 'Especial · Discapacidad Intelectual', estado: 'disponible', asig: 'eei' },
+        { id: 'ecep-ee-tel', nombre: 'Especial · Trastorno del Lenguaje', estado: 'disponible', asig: 'eel' },
+        { id: 'ecep-ee-tea', nombre: 'Especial · Trastorno del Espectro Autista', estado: 'disponible', asig: 'eea' },
+        { id: 'ecep-ee-da', nombre: 'Especial · Discapacidad Auditiva', estado: 'disponible', asig: 'eeu' },
+        { id: 'ecep-ee-dv', nombre: 'Especial · Discapacidad Visual', estado: 'disponible', asig: 'eev' },
+        { id: 'ecep-ee-dm', nombre: 'Especial · Discapacidad Múltiple', estado: 'disponible', asig: 'eem' }
       ] },
       { nombre: 'Técnico Profesional', pruebas: [
-        { id: 'ecep-emtp', nombre: 'Especialidades EMTP', estado: 'pronto' }
+        { id: 'ecep-emtp', nombre: 'Especialidades EMTP', estado: 'pronto' },
+        { id: 'ecep-epja', nombre: 'Educación de Personas Jóvenes y Adultas (EPJA)', estado: 'pronto' }
       ] }
     ]
   }

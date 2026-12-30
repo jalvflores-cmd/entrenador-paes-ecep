@@ -61,7 +61,6 @@
     pista: 'En el cuadernillo, identifica primero si la pregunta evalúa un conocimiento de la disciplina o una decisión pedagógica (estrategia, aprendizaje o evaluación). Si es pedagógica, ubica el nivel y el objetivo de aprendizaje, y descarta las alternativas que no se ajustan a ese objetivo o a esos estudiantes.',
     ped: 'Para el aula: relaciona la pregunta con la sección del temario 2026 y con las Bases Curriculares del nivel, y anota qué concepción o práctica docente representa cada distractor.'
   };
-  var ECEP_OTRAS = { ebg: 1, ebl: 1, ebm: 1, eml: 1, emh: 1, emi: 1 };
 
   function aItem(p, it, origen) {
     var sub = it.s || subeje(it.e, it.t);
@@ -69,7 +68,7 @@
     var par = p.asig === 'par';
     var asig = p.asig || 'mat';
     var guia = GUIA[CIENCIAS[asig] ? 'cie' : asig];
-    var otra = !!ECEP_OTRAS[asig];
+    var otra = asig !== 'mat' && asig !== 'par' && ((window.ENTRENADOR_ASIGNATURAS || {})[asig] || {}).modo === 'ecep';
     var subInfo = (window.ECEP_SUBEJES || {})[sub];
     if (!sub || !it.k) return null; // sin eje del temario o pregunta eliminada
     var n = it.o || 4;

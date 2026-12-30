@@ -15,7 +15,7 @@
   var NOMBRE_APP = 'Entrenador PAES-ECEP';
   /*
    * Asignatura del perfil (Perfiles.asig, catálogo en js/data/pruebas.js): 'mat' (Matemática, por defecto),
-   * 'par' (ECEP Educación Parvularia), otras ECEP ('ebg', 'ebl', 'ebm', 'eml', 'emh', 'emi') o, en la PAES, 'cl', 'his', 'bio', 'fis', 'qui', 'tp'.
+   * 'par' (ECEP Educación Parvularia), otras ECEP ('ebg', 'eml', 'eed'… declaradas en js/data/ecep-*.js) o, en la PAES, 'cl', 'his', 'bio', 'fis', 'qui', 'tp'.
    * Cada asignatura tiene su temario, su banco y su avance: los subejes de las otras asignaturas llevan
    * `asig: 'par'` o `asigs: [...]` y las preguntas su `asig`.
    */
@@ -257,7 +257,7 @@
     var c = window.ENTRENADOR_PRUEBAS && window.ENTRENADOR_PRUEBAS[tipo];
     if (!c) return '';
     return '<div class="card"><h2>Pruebas ' + c.nombre + ' del entrenador</h2>' +
-      '<p class="muted">' + U.esc(c.para) + '. ' + (tipo === 'ecep' ? 'Hoy están disponibles Matemática Media, Educación Parvularia, Básica Generalista, Lenguaje y Matemática Básica, y Lengua y Literatura, Historia e Inglés de Media; las demás disciplinas se irán sumando.' : 'Hoy están disponibles todas las pruebas PAES, con las pruebas oficiales liberadas por el DEMRE.') +
+      '<p class="muted">' + U.esc(c.para) + '. ' + (tipo === 'ecep' ? 'Hoy están disponibles todas las disciplinas de Educación Parvularia, Básica, Media, Especial y Lenguas indígenas con temario 2026 y pruebas anteriores; faltan las especialidades EMTP y la EPJA.' : 'Hoy están disponibles todas las pruebas PAES, con las pruebas oficiales liberadas por el DEMRE.') +
       (Perfiles.listo() && (tipo === 'paes') === ES_PAES ? ' Toca una asignatura disponible para entrenar con ella: cada una tiene su propio temario, banco y avance.' : '') + '</p>' +
       c.grupos.map(function (g) {
         return '<p style="margin:.8rem 0 .3rem"><b>' + U.esc(g.nombre) + '</b></p><div class="chips">' + g.pruebas.map(function (p) {
