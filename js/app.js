@@ -1,6 +1,6 @@
 /*
  * Entrenador PAES-ECEP — aplicación principal (SPA sin dependencias).
- * Asignaturas: Matemática (PAES M1/M2 y ECEP Media), ECEP Educación Parvularia y las PAES de Competencia Lectora, Historia y Ciencias (js/data/pruebas.js).
+ * Asignaturas: Matemática (PAES M1/M2 y ECEP Media), ECEP Educación Parvularia, otras ECEP (Básica y Media) y las PAES de Competencia Lectora, Historia y Ciencias (js/data/pruebas.js).
  * Rutas: #/inicio · #/practica · #/sesion · #/simulacion · #/juegos · #/errores · #/progreso · #/curriculo
  */
 (function () {
@@ -15,7 +15,7 @@
   var NOMBRE_APP = 'Entrenador PAES-ECEP';
   /*
    * Asignatura del perfil (Perfiles.asig, catálogo en js/data/pruebas.js): 'mat' (Matemática, por defecto),
-   * 'par' (ECEP Educación Parvularia) o, en la PAES, 'cl', 'his', 'bio', 'fis', 'qui', 'tp'.
+   * 'par' (ECEP Educación Parvularia), otras ECEP ('ebg', 'ebl', 'ebm', 'eml', 'emh', 'emi') o, en la PAES, 'cl', 'his', 'bio', 'fis', 'qui', 'tp'.
    * Cada asignatura tiene su temario, su banco y su avance: los subejes de las otras asignaturas llevan
    * `asig: 'par'` o `asigs: [...]` y las preguntas su `asig`.
    */
@@ -25,6 +25,8 @@
   var INFO_ASIG = ASIGNATURAS[ASIG] || null;
   var ES_MAT = ASIG === 'mat';
   var ES_PAR = ASIG === 'par';
+  /* ECEP de otras disciplinas (js/data/ecep-disciplinas.js): Básica Generalista, Lenguaje, Matemática; Media Lengua, Historia, Inglés. */
+  var ES_OTRA = !ES_MAT && !ES_PAES && !ES_PAR;
   var ES_CIE = !!(INFO_ASIG && INFO_ASIG.ciencias);
   var NOMBRE_ASIG = INFO_ASIG ? INFO_ASIG.nombre : ES_PAES ? 'PAES Matemática M1 y M2' : 'ECEP Matemática Media';
   /* Prueba de la asignatura para ensayos y gráficos: 'ECEP', 'M1'/'M2' (Matemática) o el código PAES ('CL', 'HCS', 'BIO'…). */
@@ -215,14 +217,14 @@
 
       '<div class="grid grid-3">' +
       (!ES_MAT ? '' : modo('#/practica?modo=guiada', '🪜', 'Práctica guiada paso a paso', 'Resuelve problemas complejos respondiendo cada paso antes de ver la resolución.')) +
-      modo('#/practica?modo=intercalada', '🔀', 'Práctica intercalada', ES_PAR ? 'Preguntas reales de las ECEP 2017–2024 mezcladas por núcleo, corregidas con su clave.' : !ES_MAT ? 'Preguntas reales de las PAES del DEMRE mezcladas por tema, corregidas con la clave oficial.' : 'Mezcla temas y dominios, con retroalimentación por alternativa.') +
+      modo('#/practica?modo=intercalada', '🔀', 'Práctica intercalada', ES_PAR ? 'Preguntas reales de las ECEP 2017–2024 mezcladas por núcleo, corregidas con su clave.' : ES_OTRA ? 'Preguntas reales de las ECEP 2017–2024 mezcladas por sección del temario, corregidas con su clave.' : !ES_MAT ? 'Preguntas reales de las PAES del DEMRE mezcladas por tema, corregidas con la clave oficial.' : 'Mezcla temas y dominios, con retroalimentación por alternativa.') +
       (ES_PAES ? modo('#/simulacion', '⏱️', ES_MAT ? 'Ensayo PAES M1 / M2' : 'Ensayo ' + NOMBRE_ASIG, 'Prueba cronometrada con navegación, marcas, resultados por eje y puntos a reforzar.')
-        : modo('#/simulacion', '⏱️', 'Simulación ECEP', 'Prueba cronometrada con navegación, marcas, resultados por dominio y puntos a reforzar. También estilo PAES M1/M2.')) +
+        : modo('#/simulacion', '⏱️', 'Simulación ECEP', 'Prueba cronometrada con navegación, marcas, resultados por dominio y puntos a reforzar.' + (ES_MAT ? ' También estilo PAES M1/M2.' : ''))) +
       modo('#/progreso', '📊', 'Mi avance', 'Gráficos de tus resultados en el tiempo y los temas más débiles para reforzar.') +
       modo('#/archivos', '📂', 'Mis pruebas y archivos', 'Sube pruebas ECEP de años anteriores, crea su hoja de respuestas o agrega preguntas al banco.') +
       (!ES_MAT ? '' : modo('#/juegos', '🎮', 'Juegos', 'Cálculo relámpago contra el reloj y memoria de fórmulas.')) +
       modo('#/errores', '📓', 'Cuaderno de errores', 'Revisa, clasifica y reintenta lo que fallaste.') +
-      modo('#/curriculo', '🗺️', 'Temario y currículum', !ES_MAT && ES_PAES ? 'Los ejes y temas del temario DEMRE de ' + INFO_ASIG.corto + ', con las preguntas de cada uno.' : ES_PAES ? 'Los ejes de la PAES M1 y M2 vinculados a las Bases Curriculares.' : ES_PAR ? 'Los 5 dominios del temario ECEP 2026 de Educación Parvularia, por núcleo.' : 'Los 5 dominios de la ECEP vinculados a las Bases Curriculares.') +
+      modo('#/curriculo', '🗺️', 'Temario y currículum', !ES_MAT && ES_PAES ? 'Los ejes y temas del temario DEMRE de ' + INFO_ASIG.corto + ', con las preguntas de cada uno.' : ES_PAES ? 'Los ejes de la PAES M1 y M2 vinculados a las Bases Curriculares.' : ES_PAR ? 'Los 5 dominios del temario ECEP 2026 de Educación Parvularia, por núcleo.' : ES_OTRA ? 'Los ' + TEMARIO.length + ' dominios del temario ECEP 2026 de ' + INFO_ASIG.corto + ', con las preguntas de cada sección.' : 'Los 5 dominios de la ECEP vinculados a las Bases Curriculares.') +
       '</div>' +
 
       catalogo(ES_PAES ? 'paes' : 'ecep') +
@@ -255,7 +257,7 @@
     var c = window.ENTRENADOR_PRUEBAS && window.ENTRENADOR_PRUEBAS[tipo];
     if (!c) return '';
     return '<div class="card"><h2>Pruebas ' + c.nombre + ' del entrenador</h2>' +
-      '<p class="muted">' + U.esc(c.para) + '. ' + (tipo === 'ecep' ? 'Hoy están disponibles Matemática de Educación Media y Educación Parvularia; las demás asignaturas se irán sumando.' : 'Hoy están disponibles todas las pruebas PAES, con las pruebas oficiales liberadas por el DEMRE.') +
+      '<p class="muted">' + U.esc(c.para) + '. ' + (tipo === 'ecep' ? 'Hoy están disponibles Matemática Media, Educación Parvularia, Básica Generalista, Lenguaje y Matemática Básica, y Lengua y Literatura, Historia e Inglés de Media; las demás disciplinas se irán sumando.' : 'Hoy están disponibles todas las pruebas PAES, con las pruebas oficiales liberadas por el DEMRE.') +
       (Perfiles.listo() && (tipo === 'paes') === ES_PAES ? ' Toca una asignatura disponible para entrenar con ella: cada una tiene su propio temario, banco y avance.' : '') + '</p>' +
       c.grupos.map(function (g) {
         return '<p style="margin:.8rem 0 .3rem"><b>' + U.esc(g.nombre) + '</b></p><div class="chips">' + g.pruebas.map(function (p) {
@@ -696,6 +698,7 @@
         '<label class="field"><span>Tipo de simulación</span><select id="tipo">' +
         (ES_PAES || !ES_MAT ? '' : opt('ECEP', 'ECEP Media Matemática (5 dominios, incluye pedagogía)', cfg.tipo)) +
         (ES_PAR ? opt('ECEP', 'ECEP Educación Parvularia (5 dominios del temario 2026)', cfg.tipo) : '') +
+        (ES_OTRA ? opt('ECEP', NOMBRE_ASIG + ' (' + TEMARIO.length + ' dominios del temario 2026)', cfg.tipo) : '') +
         (!ES_MAT && ES_PAES ? opt(PRUEBA_ASIG, NOMBRE_ASIG + ' (todos los ejes del temario)', cfg.tipo) : '') +
         (!ES_MAT ? '' : opt('M1', 'PAES M1 (contenidos M1)', cfg.tipo) +
         opt('M2', 'PAES M2 (contenidos M2)', cfg.tipo)) + '</select></label>' +
@@ -1101,9 +1104,11 @@
   /* ───────────── Temario y currículum ───────────── */
   rutas.curriculo = function () {
     render(
-      '<div class="stack"><h1>' + (!ES_MAT && ES_PAES ? 'Temario ' + U.esc(NOMBRE_ASIG) : ES_PAES ? 'Ejes PAES y currículum nacional' : ES_PAR ? 'Temario ECEP Educación Parvularia' : 'Temario ECEP y currículum nacional') + '</h1>' +
+      '<div class="stack"><h1>' + (!ES_MAT && ES_PAES ? 'Temario ' + U.esc(NOMBRE_ASIG) : ES_PAES ? 'Ejes PAES y currículum nacional' : ES_PAR ? 'Temario ECEP Educación Parvularia' : ES_OTRA ? 'Temario ' + U.esc(NOMBRE_ASIG) : 'Temario ECEP y currículum nacional') + '</h1>' +
       (ES_PAR ? '<p>Temario oficial de la ECEP 2026 de Educación Parvularia (CPEIP). Los núcleos Identidad y Autonomía y Corporalidad y Movimiento (3.1), y Lenguaje Verbal y Lenguajes Artísticos (4.1), se muestran por separado para practicar y medir cada uno.</p>' +
         '<div class="callout">Cada pregunta de las ECEP 2017–2024 está asociada a un núcleo o tema del temario 2026. Es una clasificación propia y orientativa. Revisa los Objetivos de Aprendizaje en las <a href="https://parvularia.mineduc.cl/" target="_blank" rel="noopener">Bases Curriculares de la Educación Parvularia 2018</a>.</div>' : '') +
+      (ES_OTRA ? '<p>Temario oficial de la ECEP 2026 de ' + U.esc(INFO_ASIG.corto) + ' (CPEIP): dominios, secciones e indicadores transcritos del documento del CPEIP.</p>' +
+        '<div class="callout">Cada pregunta de las ECEP 2017–2024 está asociada a una sección del temario 2026. Es una clasificación propia y orientativa, hecha a partir del texto de cada pregunta. Revisa los Objetivos de Aprendizaje en <a href="https://www.curriculumnacional.cl" target="_blank" rel="noopener">curriculumnacional.cl</a>.</div>' : '') +
       (!ES_MAT && ES_PAES ? '<p>Temario oficial del DEMRE para la ' + U.esc(NOMBRE_ASIG) + ' (Admisión 2027), con las preguntas de las pruebas oficiales liberadas de 2023 a 2027.</p>' +
         '<div class="callout">Cada pregunta oficial está asociada a un tema del temario. ' + (ES_CIE ? 'El eje (Biología, Física o Química) y el módulo salen de la estructura oficial del cuadernillo; el área temática es una clasificación propia y orientativa.' : ASIG === 'his' ? 'El eje sale de la sección del cuadernillo; el tema dentro del eje es una clasificación propia y orientativa.' : 'La habilidad y el tipo de texto son una clasificación propia y orientativa.') +
         ' Las claves son las oficiales del DEMRE. Revisa los Objetivos de Aprendizaje en <a href="https://www.curriculumnacional.cl" target="_blank" rel="noopener">curriculumnacional.cl</a>.</div>' : '') +
@@ -1117,8 +1122,8 @@
           var v = Store.dominioSubeje(s.id, BANCO);
           return '<details class="block"><summary>' + U.esc(s.nombre) + ' <small class="muted">· ' + n + ' ítems · dominio ' + U.pct(v) + '</small></summary>' +
             '<p><b>' + (ES_PAES ? 'Lo que deberías dominar:' : 'Indicadores del temario:') + '</b></p><ul>' + s.indicadores.map(function (x) { return '<li>' + U.esc(x) + '</li>'; }).join('') + '</ul>' +
-            '<p><b>' + (ES_PAR ? 'Niveles' : 'Currículum') + ':</b> ' + U.esc(s.curriculo.niveles) + '<br><b>' + (ES_PAR ? 'Temario' : 'Eje') + ':</b> ' + U.esc(s.curriculo.eje) +
-            (s.curriculo.paes ? '<br><b>PAES:</b> ' + U.esc(s.curriculo.paes) : '') + (s.curriculo.ref ? '<br><b>Contenidos frecuentes:</b> ' + U.esc(s.curriculo.ref) : '') + '</p>' +
+            '<p><b>' + (ES_PAR || ES_OTRA ? 'Niveles' : 'Currículum') + ':</b> ' + U.esc(s.curriculo.niveles) + '<br><b>' + (ES_PAR || ES_OTRA ? 'Temario' : 'Eje') + ':</b> ' + U.esc(s.curriculo.eje) +
+            (s.curriculo.paes ? '<br><b>PAES:</b> ' + U.esc(s.curriculo.paes) : '') + (s.curriculo.ref && !ES_OTRA ? '<br><b>Contenidos frecuentes:</b> ' + U.esc(s.curriculo.ref) : '') + '</p>' +
             '<div class="row">' + (!ES_MAT ? '' : '<a class="btn small primary" href="#/practica?modo=guiada&sub=' + s.id + '">Práctica guiada</a>') +
             '<a class="btn small" href="#/practica?modo=intercalada&sub=' + s.id + '">Práctica</a></div></details>';
         }).join('') + '</div>';

@@ -8,7 +8,7 @@
   var A = window.App, U = window.U, P = window.Perfiles;
   var TIPOS = {
     paes: { icono: '🎓', titulo: 'Estudiante de enseñanza media', sub: 'Entrenador PAES-ECEP · todas las pruebas PAES', desc: 'Competencia Lectora, Matemática M1 y M2, Historia y Ciencias con las pruebas oficiales del DEMRE, ensayos cronometrados y temas por eje; la asignatura se elige en el inicio.' },
-    ecep: { icono: '🧑‍🏫', titulo: 'Profesor o profesora', sub: 'Entrenador PAES-ECEP · ECEP Matemática Media o Educación Parvularia', desc: 'Temario ECEP 2026 completo y pruebas ECEP 2017–2024. Matemática incluye el dominio pedagógico y la PAES como banco; la asignatura se elige en el inicio.' }
+    ecep: { icono: '🧑‍🏫', titulo: 'Profesor o profesora', sub: 'Entrenador PAES-ECEP · ECEP de 8 disciplinas (Básica, Media y Parvularia)', desc: 'Temario ECEP 2026 completo y pruebas ECEP 2017–2024. Matemática incluye el dominio pedagógico y la PAES como banco; la asignatura se elige en el inicio.' }
   };
 
   /* Asignatura con la que entrena el perfil (se elige tocándola en el catálogo del inicio). */

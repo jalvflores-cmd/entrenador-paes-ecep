@@ -41,20 +41,20 @@ window.ENTRENADOR_PRUEBAS = {
     grupos: [
       { nombre: 'Educación Media', pruebas: [
         { id: 'ecep-em-mat', nombre: 'Matemática', estado: 'disponible', asig: 'mat' },
-        { id: 'ecep-em-len', nombre: 'Lengua y Literatura', estado: 'pronto' },
-        { id: 'ecep-em-his', nombre: 'Historia, Geografía y Ciencias Sociales', estado: 'pronto' },
+        { id: 'ecep-em-len', nombre: 'Lengua y Literatura', estado: 'disponible', asig: 'eml' },
+        { id: 'ecep-em-his', nombre: 'Historia, Geografía y Ciencias Sociales', estado: 'disponible', asig: 'emh' },
         { id: 'ecep-em-bio', nombre: 'Biología', estado: 'pronto' },
         { id: 'ecep-em-fis', nombre: 'Física', estado: 'pronto' },
         { id: 'ecep-em-qui', nombre: 'Química', estado: 'pronto' },
         { id: 'ecep-em-cc', nombre: 'Ciencias para la Ciudadanía', estado: 'pronto' },
         { id: 'ecep-em-eci', nombre: 'Educación Ciudadana', estado: 'pronto' },
-        { id: 'ecep-em-ing', nombre: 'Inglés', estado: 'pronto' },
+        { id: 'ecep-em-ing', nombre: 'Inglés', estado: 'disponible', asig: 'emi' },
         { id: 'ecep-em-edf', nombre: 'Educación Física', estado: 'pronto' }
       ] },
       { nombre: 'Educación Básica', pruebas: [
-        { id: 'ecep-eb-gen', nombre: 'Generalista', estado: 'pronto' },
-        { id: 'ecep-eb-len', nombre: 'Lenguaje y Comunicación', estado: 'pronto' },
-        { id: 'ecep-eb-mat', nombre: 'Matemática', estado: 'pronto' },
+        { id: 'ecep-eb-gen', nombre: 'Generalista', estado: 'disponible', asig: 'ebg' },
+        { id: 'ecep-eb-len', nombre: 'Lenguaje y Comunicación', estado: 'disponible', asig: 'ebl' },
+        { id: 'ecep-eb-mat', nombre: 'Matemática', estado: 'disponible', asig: 'ebm' },
         { id: 'ecep-eb-edf', nombre: 'Educación Física', estado: 'pronto' }
       ] },
       { nombre: 'Educación Parvularia y Educación Especial', pruebas: [
@@ -75,6 +75,18 @@ window.ENTRENADOR_PRUEBAS = {
  */
 window.ENTRENADOR_ASIGNATURAS = {
   par: { modo: 'ecep', nombre: 'ECEP Educación Parvularia', corto: 'Educación Parvularia', temario: 'ECEP_TEMARIO_PARVULARIA', prueba: 'ECEP' },
+  ebg: { modo: 'ecep', nombre: 'ECEP Educación Básica Generalista', corto: 'Básica Generalista', temario: 'ECEP_TEMARIO_EBG', prueba: 'ECEP',
+    desc: 'Prepara la ECEP de Educación Básica Generalista (primer ciclo) con las pruebas 2017–2024 del CPEIP: Lenguaje, Matemática, Historia y Ciencias Naturales, en conocimientos y en enseñanza.' },
+  ebl: { modo: 'ecep', nombre: 'ECEP Educación Básica Lenguaje y Comunicación', corto: 'Básica Lenguaje', temario: 'ECEP_TEMARIO_EBL', prueba: 'ECEP',
+    desc: 'Prepara la ECEP de Educación Básica Lenguaje y Comunicación con las pruebas 2017–2024 del CPEIP: lectura, escritura y comunicación oral, y enseñanza-aprendizaje.' },
+  ebm: { modo: 'ecep', nombre: 'ECEP Educación Básica Matemática', corto: 'Básica Matemática', temario: 'ECEP_TEMARIO_EBM', prueba: 'ECEP',
+    desc: 'Prepara la ECEP de Educación Básica Matemática con las pruebas 2017–2024 del CPEIP: números, álgebra, geometría, datos y azar, y enseñanza-aprendizaje.' },
+  eml: { modo: 'ecep', nombre: 'ECEP Educación Media Lengua y Literatura', corto: 'Media Lengua y Literatura', temario: 'ECEP_TEMARIO_EML', prueba: 'ECEP',
+    desc: 'Prepara la ECEP de Educación Media Lengua y Literatura con las pruebas 2017–2024 del CPEIP: lectura literaria y no literaria, escritura y comunicación oral, y enseñanza-aprendizaje.' },
+  emh: { modo: 'ecep', nombre: 'ECEP Educación Media Historia, Geografía y Ciencias Sociales', corto: 'Media Historia', temario: 'ECEP_TEMARIO_EMH', prueba: 'ECEP',
+    desc: 'Prepara la ECEP de Educación Media Historia, Geografía y Ciencias Sociales con las pruebas 2017–2024 del CPEIP: pensamiento geográfico e histórico, formación ciudadana y enseñanza-aprendizaje.' },
+  emi: { modo: 'ecep', nombre: 'ECEP Educación Media Inglés', corto: 'Media Inglés', temario: 'ECEP_TEMARIO_EMI', prueba: 'ECEP',
+    desc: 'Prepara la ECEP de Educación Media Inglés con las pruebas 2017–2024 del CPEIP: comprensión lectora y auditiva, conocimiento del idioma y enseñanza-aprendizaje.' },
   cl: { modo: 'paes', nombre: 'PAES Competencia Lectora', corto: 'Competencia Lectora', temario: 'PAES_TEMARIO_CL', prueba: 'CL', oficial: { preguntas: 65, minutos: 150 },
     desc: 'Prepara la PAES de Competencia Lectora con las pruebas oficiales del DEMRE (2023 a 2027): localizar, interpretar y evaluar en textos literarios y no literarios.' },
   his: { modo: 'paes', nombre: 'PAES Historia y Ciencias Sociales', corto: 'Historia y Ciencias Sociales', temario: 'PAES_TEMARIO_HCS', prueba: 'HCS', oficial: { preguntas: 65, minutos: 120 },

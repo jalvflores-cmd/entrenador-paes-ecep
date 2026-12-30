@@ -3,6 +3,8 @@
  *  - Pruebas oficiales PAES M1/M2 del DEMRE (js/data/demre-oficiales.js).
  *  - Pruebas ECEP anteriores de Matemática Media 2017–2024 (js/data/ecep-anteriores.js), instrumentos del CPEIP.
  *  - Pruebas ECEP anteriores de Educación Parvularia 2017–2024 (js/data/ecep-parvularia.js), instrumentos del CPEIP.
+ *  - Pruebas ECEP anteriores de otras disciplinas 2017–2024 (js/data/ecep-disciplinas.js): Básica Generalista,
+ *    Lenguaje y Matemática; Media Lengua y Literatura, Historia e Inglés.
  *  - Pruebas propias con clave (p. ej. ECEP de años anteriores) creadas en «Mis pruebas».
  * Así se usan en la práctica (guiada, intercalada, repaso espaciado), la simulación y el progreso por subeje,
  * sin una sección aparte. El enunciado no se copia: el ítem remite al cuadernillo oficial (PDF) y
@@ -11,7 +13,8 @@
  */
 (function () {
   var LETRAS = 'ABCDE';
-  var PUBLICO = /\.github\.io$/.test(location.hostname);
+  // Sitio publicado (GitHub Pages o entrenador.notalia.cl): los cuadernillos no se redistribuyen y se abre su página de origen.
+  var PUBLICO = /(\.github\.io|notalia\.cl)$/.test(location.hostname);
   var NOMBRE_EJE = { N: 'Números', A: 'Álgebra y funciones', G: 'Geometría', D: 'Probabilidad y estadística', P: 'Enseñanza y aprendizaje' };
 
   /* Subeje del temario ECEP según el eje y el tema de la pregunta (clasificación orientativa). */
@@ -53,6 +56,12 @@
     }
   };
   var CIENCIAS = { bio: 1, fis: 1, qui: 1, tp: 1 };
+  /* Pista y nota para el aula de las ECEP de otras disciplinas (js/data/ecep-disciplinas.js). */
+  var GUIA_ECEP = {
+    pista: 'En el cuadernillo, identifica primero si la pregunta evalúa un conocimiento de la disciplina o una decisión pedagógica (estrategia, aprendizaje o evaluación). Si es pedagógica, ubica el nivel y el objetivo de aprendizaje, y descarta las alternativas que no se ajustan a ese objetivo o a esos estudiantes.',
+    ped: 'Para el aula: relaciona la pregunta con la sección del temario 2026 y con las Bases Curriculares del nivel, y anota qué concepción o práctica docente representa cada distractor.'
+  };
+  var ECEP_OTRAS = { ebg: 1, ebl: 1, ebm: 1, eml: 1, emh: 1, emi: 1 };
 
   function aItem(p, it, origen) {
     var sub = it.s || subeje(it.e, it.t);
@@ -60,6 +69,7 @@
     var par = p.asig === 'par';
     var asig = p.asig || 'mat';
     var guia = GUIA[CIENCIAS[asig] ? 'cie' : asig];
+    var otra = !!ECEP_OTRAS[asig];
     var subInfo = (window.ECEP_SUBEJES || {})[sub];
     if (!sub || !it.k) return null; // sin eje del temario o pregunta eliminada
     var n = it.o || 4;
@@ -67,7 +77,7 @@
     var fuente = origen === 'DEMRE' ? 'DEMRE ' + p.prueba + ' ' + p.nombre.replace(/ \(.*\)$/, '').replace('PAES ', '') + ', p. ' + it.n
       : (ecep ? p.nombre.replace(/ \(.*\)$/, '') + ' (CPEIP), p. ' + it.n : p.nombre + ', p. ' + it.n);
     // En la versión pública (GitHub Pages) los cuadernillos ECEP no se redistribuyen: se abre la página donde están publicados.
-    var pdf = p.web && PUBLICO ? p.web : p.pdf;
+    var pdf = p.web && (PUBLICO || !p.pdf) ? p.web : p.pdf;
     var enlace = pdf
       ? '<a class="btn small" href="' + esc(pdf) + '" target="_blank" rel="noopener">📄 ' + (pdf === p.web ? 'Ver cuadernillo (sitio externo)' : 'Abrir cuadernillo') + '</a>'
       : (p.archivo ? '<button class="btn small" data-archivo="' + esc(p.archivo) + '">📄 Abrir cuadernillo</button>' : '');
@@ -87,11 +97,13 @@
         };
       }),
       pasos: [],
-      pista: guia ? guia.pista : par
+      pista: guia ? guia.pista : otra ? GUIA_ECEP.pista : par
         ? 'En el cuadernillo, identifica el nivel (Sala Cuna, Medio o Transición), el núcleo y el objetivo de aprendizaje o concepto que se pregunta. Descarta las alternativas que no corresponden a ese nivel o que no se relacionan directamente con el objetivo.'
         : 'En el cuadernillo, subraya qué te piden y anota los datos antes de mirar las alternativas. Luego descarta las que no cumplan alguna condición.',
       ped: guia
         ? 'Pregunta real de la ' + esc(p.nombreAsig || 'PAES') + ' (' + esc(subInfo ? subInfo.dominioNombre + ' · ' + subInfo.nombre : sub) + (it.m ? ', ' + MODULO[it.m] : '') + '). ' + guia.ped
+        : otra
+        ? 'Pregunta real de ' + esc(p.nombre) + ' (' + esc(subInfo ? subInfo.dominioNombre + ' · ' + subInfo.nombre : sub) + '). ' + GUIA_ECEP.ped
         : par
         ? 'Pregunta real de ' + esc(p.nombre) + ' (' + esc(subInfo ? subInfo.nombre : sub) + '). ' +
           'Para el aula: relaciona la situación con las Bases Curriculares 2018 (núcleo, OA y principio pedagógico) y piensa qué práctica de la educadora representa cada distractor.'
@@ -109,7 +121,7 @@
     p.nombreAsig = NOMBRE_PRUEBA[p.prueba] || 'PAES';
     p.items.forEach(function (it) { var q = aItem(p, it, 'DEMRE'); if (q) nuevos.push(q); });
   });
-  (window.ECEP_ANTERIORES || []).concat(window.ECEP_PARVULARIA || []).forEach(function (p) {
+  (window.ECEP_ANTERIORES || []).concat(window.ECEP_PARVULARIA || [], window.ECEP_DISCIPLINAS || []).forEach(function (p) {
     p.items.forEach(function (it) { var q = aItem(p, it, 'ECEP'); if (q) nuevos.push(q); });
   });
   (window.Propias ? Propias.pruebas() : []).forEach(function (p) {
