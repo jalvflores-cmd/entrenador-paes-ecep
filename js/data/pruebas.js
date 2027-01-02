@@ -1,5 +1,24 @@
 /*
- * Catálogo del Entrenador PAES-ECEP: todas las pruebas que el entrenador puede llegar a cubrir.
+ * Dos entrenadores en un mismo sitio, separados por público (02-01-2027):
+ *   paes → «Entrenador PAES y SIMCE», para estudiantes.
+ *   ecep → «Entrenador ECEP», para profesores.
+ * La clave interna ('paes' / 'ecep') es la misma de los perfiles guardados y de la nube: no se cambia.
+ * La práctica SIMCE/DIA (Lectura y Matemática, 2° a 8° básico) vive en Notalia, en la app de familias: aquí solo se enlaza.
+ */
+window.ENTRENADORES = {
+  sitio: 'Entrenador Notalia',
+  paes: { nombre: 'Entrenador PAES y SIMCE', marca: 'PAES y SIMCE', icono: '🎓', publico: 'Estudiantes', ruta: 'estudiantes' },
+  ecep: { nombre: 'Entrenador ECEP', marca: 'ECEP', icono: '🧑‍🏫', publico: 'Profesores', ruta: 'profesores' }
+};
+window.ENTRENADOR_SIMCE = {
+  nombre: 'SIMCE y DIA · Lectura y Matemática',
+  para: 'Estudiantes de 2° a 8° básico',
+  desc: 'Textos y desafíos por nivel, con sesiones cortas, estrellas y límite de pantalla. Está dentro de Notalia: se entra por la app de familias, con la cuenta que entrega el colegio.',
+  url: 'https://www.notalia.cl/#lector'
+};
+
+/*
+ * Catálogo: todas las pruebas que los entrenadores pueden llegar a cubrir.
  *
  * Hoy están disponibles todas las pruebas PAES (Competencia Lectora, M1, M2, Historia y Ciencias Sociales y las cuatro
  * de Ciencias) y, en la ECEP, todas las disciplinas de Educación Parvularia, Básica, Media, Especial y Lenguas indígenas que tienen

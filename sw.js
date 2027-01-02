@@ -1,5 +1,5 @@
 /* Service worker: guarda la aplicación para usarla sin conexión (los PDF del DEMRE se abren desde su sitio). */
-var CACHE = 'entrenador-v12';
+var CACHE = 'entrenador-v13';
 var ARCHIVOS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/data/pruebas.js', './js/data/temario.js', './js/data/preguntas-numeros-algebra.js', './js/data/preguntas-geometria-datos.js',

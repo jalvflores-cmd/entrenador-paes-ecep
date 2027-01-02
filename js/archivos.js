@@ -30,7 +30,7 @@
 
       /* 1. Archivos */
       '<div class="card"><h2>1. 📎 Subir pruebas o documentos</h2>' +
-      '<p class="muted">Sube PDF, fotos o documentos de pruebas ECEP de años anteriores, facsímiles o pautas. Podrás abrirlos desde aquí y asociarlos a una hoja de respuestas.</p>' +
+      '<p class="muted">Sube PDF, fotos o documentos de ' + (A.ES_PAES ? 'ensayos PAES' : 'pruebas ECEP de años anteriores') + ', facsímiles o pautas. Podrás abrirlos desde aquí y asociarlos a una hoja de respuestas.</p>' +
       (archivos === null ? '<div class="feedback warn">Este navegador no permite guardar archivos (¿modo incógnito?). Puedes seguir usando la hoja de respuestas y la importación de preguntas.</div>' :
         '<label class="dropzone" id="drop"><input type="file" id="subir" multiple hidden accept=".pdf,image/*,.doc,.docx,.txt,.csv,.json,.xlsx">' +
         '<span>⬆️ <b>Elegir archivos</b> o arrastrarlos aquí</span></label>' +
@@ -45,8 +45,8 @@
       '<div class="card"><h2>2. 📝 Crear hoja de respuestas de una prueba</h2>' +
       '<p class="muted">Con la clave de respuestas puedes rendirla como ensayo cronometrado, y sus preguntas (si indicas el eje) se suman a la práctica, la simulación y el repaso espaciado.</p>' +
       '<div class="grid grid-2">' +
-      '<label class="field"><span>Nombre</span><input id="p-nombre" placeholder="Ej.: ECEP Media Matemática 2019"></label>' +
-      '<label class="field"><span>Tipo</span><select id="p-tipo">' + A.opt('ECEP', 'ECEP', 'ECEP') + A.opt('M1', 'PAES M1', '') + A.opt('M2', 'PAES M2', '') + A.opt('Otra', 'Otra', '') + '</select></label>' +
+      '<label class="field"><span>Nombre</span><input id="p-nombre" placeholder="Ej.: ' + (A.ES_PAES ? 'Ensayo PAES M1 de mi colegio' : 'ECEP Media Matemática 2019') + '"></label>' +
+      '<label class="field"><span>Tipo</span><select id="p-tipo">' + (A.ES_PAES ? A.opt('M1', 'PAES M1', 'M1') + A.opt('M2', 'PAES M2', '') : A.opt('ECEP', 'ECEP', 'ECEP')) + A.opt('Otra', 'Otra', '') + '</select></label>' +
       '<label class="field"><span>Archivo de la prueba (opcional)</span><select id="p-archivo">' + A.opt('', '— sin archivo —', '') +
       pdfs.map(function (f) { return A.opt(f.id, f.nombre, ''); }).join('') + '</select></label>' +
       '<label class="field"><span>Tiempo (minutos)</span><input id="p-min" type="number" min="5" max="400" value="120"></label>' +
@@ -63,7 +63,7 @@
 
       /* 3. Preguntas al banco */
       '<div class="card"><h2>3. ➕ Agregar preguntas al banco</h2>' +
-      '<p class="muted">Si transcribes preguntas (con sus alternativas y, si quieres, explicaciones, pista, pasos y nota pedagógica), se mezclan con el banco del entrenador: práctica guiada, intercalada, repaso espaciado y simulación ECEP.</p>' +
+      '<p class="muted">Si transcribes preguntas (con sus alternativas y, si quieres, explicaciones, pista, pasos y nota pedagógica), se mezclan con el banco del entrenador: práctica guiada, intercalada, repaso espaciado y ' + (A.ES_PAES ? 'ensayos' : 'simulación ECEP') + '.</p>' +
       '<ol class="steps"><li>Descarga la plantilla y ábrela con Excel o Google Sheets. Tiene dos filas de ejemplo.</li>' +
       '<li>Completa una fila por pregunta. Lo mínimo: <b>subeje</b>, <b>enunciado</b>, alternativas <b>A</b> y <b>B</b> (hasta E) y la letra <b>correcta</b>.</li>' +
       '<li>Guárdala como CSV y súbela aquí.</li></ol>' +
