@@ -1,6 +1,11 @@
-# Entrenador PAES-ECEP
+# Entrenador Notalia
 
-Entrenador web con dos rutas: **PAES** para estudiantes de enseñanza media y **ECEP** (Evaluación de Conocimientos Específicos y Pedagógicos) para profesores. Práctica paso a paso, repaso espaciado, práctica intercalada, ensayos y simulaciones con tiempo, juegos, registro de errores, gráficos de avance y puntos a reforzar después de cada evaluación.
+Dos entrenadores en un mismo sitio, separados por público:
+
+- **Entrenador PAES y SIMCE**, para estudiantes: https://entrenador.notalia.cl/#/estudiantes. Aquí está la PAES; la práctica SIMCE/DIA (2° a 8° básico) vive dentro de Notalia, en la app de familias, y aquí se enlaza.
+- **Entrenador ECEP** (Evaluación de Conocimientos Específicos y Pedagógicos), para profesores: https://entrenador.notalia.cl/#/profesores.
+
+Las preguntas PAES del DEMRE solo aparecen en el entrenador de estudiantes y las ECEP solo en el de profesores. Una cuenta de profesor puede cambiar al entrenador de sus estudiantes desde «Mi cuenta». Práctica paso a paso, repaso espaciado, práctica intercalada, ensayos y simulaciones con tiempo, juegos, registro de errores, gráficos de avance y puntos a reforzar después de cada evaluación.
 
 **Hoy disponible:** todas las pruebas de la **PAES** (Competencia Lectora, Matemática M1 y M2, Historia y Ciencias Sociales, y Ciencias con electivo de Biología, Física, Química o Técnico Profesional) con las pruebas oficiales liberadas por el DEMRE, y en la **ECEP** 40 disciplinas con temario 2026 y pruebas 2017–2024: Educación Parvularia, todas las asignaturas de Educación Básica (Generalista incluida) y de Educación Media, siete menciones de Educación Especial y Lengua Mapuzugun y Aymara. Las especialidades EMTP y la EPJA están en el catálogo como «pronto».
 

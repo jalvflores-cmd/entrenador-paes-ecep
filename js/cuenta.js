@@ -59,7 +59,7 @@
       return;
     }
     var v = params.get('v');
-    if (v === 'crear') return vistaCrear();
+    if (v === 'crear') return vistaCrear(params.get('rol'));
     if (v === 'recuperar') return vistaRecuperar();
     if (v === 'nueva-clave') return inicio.then(vistaNuevaClave);
     A.render('<div class="stack"><h1>Cuenta</h1><div class="card empty">Conectando con la nube…</div></div>');
@@ -89,19 +89,20 @@
     U.$('#c-correo').focus();
   }
 
-  function vistaCrear() {
-    var rol = null;
+  function vistaCrear(rolPuerta) {
+    var rol = rolPuerta === 'estudiante' || rolPuerta === 'profesor' ? rolPuerta : null;
     A.render('<div class="stack"><h1>Crear cuenta</h1><div class="card" style="max-width:720px">' +
       '<label class="field"><span>Nombre y apellido</span><input id="c-nombre" maxlength="80" autocomplete="name" placeholder="Así te verá tu profesor"></label>' +
       '<label class="field"><span>Soy…</span></label><div class="tipo-opc">' +
-      '<button type="button" class="card" data-rol="estudiante"><div class="emoji">🎓</div><h3>Estudiante de enseñanza media</h3><p class="muted">PAES (hoy Matemática M1 y M2). Puedes unirte al curso de tu profesor con un código.</p></button>' +
-      '<button type="button" class="card" data-rol="profesor"><div class="emoji">🧑‍🏫</div><h3>Profesor o profesora</h3><p class="muted">ECEP (hoy Matemática Media), y panel docente para crear cursos y ver el avance de tus estudiantes.</p></button></div>' +
+      '<button type="button" class="card" data-rol="estudiante"><div class="emoji">🎓</div><h3>Estudiante</h3><p class="muted">Entrenador PAES y SIMCE. Puedes unirte al curso de tu profesor con un código.</p></button>' +
+      '<button type="button" class="card" data-rol="profesor"><div class="emoji">🧑‍🏫</div><h3>Profesor o profesora</h3><p class="muted">Entrenador ECEP, y panel docente para crear cursos y ver el avance de tus estudiantes.</p></button></div>' +
       '<label class="field" style="margin-top:1rem"><span>Correo</span><input id="c-correo" type="email" autocomplete="email" inputmode="email"></label>' +
       '<label class="field"><span>Contraseña (mínimo 8 caracteres)</span><input id="c-clave" type="password" autocomplete="new-password" minlength="8"></label>' +
       '<div id="c-msg"></div>' +
       '<div class="row"><button class="btn primary" id="c-crear">Crear cuenta</button><a class="btn" href="#/cuenta">Ya tengo cuenta</a></div>' +
       '<p class="muted" style="margin-top:.8rem">Guardamos tu nombre, tu correo y tu avance en el entrenador. Si te unes a un curso, tu profesor verá tu nombre y tu avance.</p></div></div>');
     U.$$('[data-rol]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.rol === rol); b.setAttribute('aria-pressed', b.dataset.rol === rol);
       b.onclick = function () {
         rol = b.dataset.rol;
         U.$$('[data-rol]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
@@ -167,7 +168,8 @@
         '<label class="field" style="margin-top:1rem"><span>Unirme a un curso con el código que me dio mi profesor</span><div class="row"><input id="c-codigo" maxlength="8" placeholder="Ej.: 7F3A2C" style="text-transform:uppercase;max-width:12rem">' +
         '<button class="btn primary" id="c-unirme">Unirme</button></div></label><div id="c-msg"></div></div>') +
       '<div class="card"><h2>Ajustes</h2><label class="field"><span>Nombre</span><div class="row"><input id="c-nombre" maxlength="80" value="' + U.esc(c.nombre || '') + '" style="max-width:24rem"><button class="btn small" id="c-guardar-nombre">Guardar</button></div></label>' +
-      '<div class="row"><a class="btn" href="#/perfiles?v=editar-tipo">Cambiar entrenador (PAES / ECEP)</a><span class="spacer"></span><button class="btn ghost" id="c-salir">Cerrar sesión</button></div>' +
+      '<div class="row">' + (profe ? '<a class="btn" href="#/perfiles?v=editar-tipo">Cambiar de entrenador (ECEP o el de mis estudiantes)</a>'
+        : P.activo && P.activo.tipo === 'ecep' ? '<a class="btn" href="#/perfiles?v=editar-tipo">Volver al entrenador de estudiantes</a>' : '') + '<span class="spacer"></span><button class="btn ghost" id="c-salir">Cerrar sesión</button></div>' +
       '<p class="muted">Al cerrar sesión se borra la copia de este equipo; tu avance queda en la nube.</p></div></div>');
 
     var sync = function () { var i = ICONO[N.estado]; var el = U.$('#c-sync'); if (el) el.textContent = i ? i[0] + ' ' + i[1] : ''; };
